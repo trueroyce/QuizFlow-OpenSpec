@@ -2,7 +2,7 @@
 
 ## 範圍
 
-從環境確認頁完成為可操作的教室搶答。FR-M01～M07 主要 .xlsx 路徑與 P1 題組／CSV／摘要已實作；不宣稱 47 FR、93 案例或原生 Google Sheets 全數完成。正式固定 commit 自動測試結果將由後續證據提交補入本檔，測試前不批次更改 ledger。
+從環境確認頁完成為可操作的教室搶答。FR-M01～M07 主要 .xlsx 路徑與 P1 題組／CSV／摘要已實作；不宣稱 47 FR、93 案例或原生 Google Sheets 全數完成。固定受測 commit：`fbb59294e75e2868d58abaafb5eac8aea3f17e6e`。實際執行時間：2026-11-06T05:37:13+08:00。
 
 程式入口：src/server/product.ts、security.ts、workbook.ts、src/web/main.tsx；SQL 約束 db/migrations/002_quizflow.sql；自動驗證 tests/product.test.ts／environment.test.ts。
 
@@ -40,3 +40,18 @@
 - 完整 93 案例、所有錯誤注入、join/end 雙 barrier、多輪壓測與 p95、59/60 秒邊界、全部權限矩陣、人工 Excel／Sheets 開啟、跨組 parity 未全驗收；只將完整有證據的個別案例記 PASS。
 - 原任務 checkbox 需要上述完整證據及相依共同審核，故保守保留；未 Sync／Archive。Demo 影片、人工同學試用與課程表單未執行。
 - FEATURE-COMPARISON 是其表頭固定 commit 的舊快照，沒有寫入另一組 Repo 刷新，避免覆蓋組員進度。
+
+## 固定版本乾淨 checkout 結果
+
+在 `/private/tmp/quizflow-product-review-fbb5929` 本機 clone 固定 commit `fbb59294e75e2868d58abaafb5eac8aea3f17e6e`，使用鎖檔安裝全部 350 套件，沒有沿用原 checkout 的 node_modules。macOS ARM64，Node 24.22.1、pnpm 11.25.0、PostgreSQL 17.11；完整套件版本由 lockfile 固定。
+
+- `pnpm install --frozen-lockfile`：成功。
+- `pnpm check`：成功。
+- `pnpm test`：21 tests，21 pass，0 fail／skip；包含父案例計數，不是93項全通過。
+- `pnpm build`：成功。
+- `pnpm openspec validate build-quizflow-v1 --strict --no-interactive`：valid。
+- `python3 tools/validate_documents.py`：22/22，僅文件檢查。
+
+原始去敏輸出：[product-fixed-output.txt](product-fixed-output.txt)。Fixture SHA256 詳 tests/fixtures/README.md。重啟最新服務後，教師頁仍顯示原活動4筆提交與全部結果，另建立「我的期末專題｜開始試用」2組6題，映射已確認、尚未開賽，供使用者自行操作。
+
+[最新重啟後結果畫面](product-final-results.jpg)。本輪未進行人工驗收、共同核定或課程提交。
