@@ -16,15 +16,19 @@
     "start": "tsx src/server/start.ts",
     "check": "tsc --noEmit",
     "test:environment": "tsx --test tests/environment.test.ts",
-    "openspec": "openspec"
+    "openspec": "openspec",
+    "test": "tsx --test tests/environment.test.ts tests/product.test.ts"
   },
   "dependencies": {
+    "@fastify/multipart": "10.1.7",
     "@fastify/static": "10.1.10",
     "exceljs": "4.4.0",
     "fastify": "5.12.8",
+    "fflate": "0.8.3",
     "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "yauzl": "3.4.0"
   },
   "devDependencies": {
     "@fission-ai/openspec": "1.16.0",
@@ -32,6 +36,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@types/yauzl": "3.4.0",
     "embedded-postgres": "17.11.0-beta.19",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

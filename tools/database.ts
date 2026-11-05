@@ -19,7 +19,7 @@ export async function startDatabase(config: Config) {
   }
   await database.start();
   try {
-    const admin = createPool(config, 'postgres');
+    const admin = createPool(config, 'postgres', true);
     try {
       const exists = await admin.query("SELECT 1 FROM pg_database WHERE datname = 'quizflow'");
       if (!exists.rowCount) await admin.query('CREATE DATABASE quizflow');

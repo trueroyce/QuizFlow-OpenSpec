@@ -30,13 +30,13 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
   assert.equal(loadConfig().dbPassword, config.dbPassword);
   let database = await startDatabase(config);
   try {
-    const wrongPassword = createPool({ ...config, dbPassword: 'deliberately-invalid-test-password' });
+    const wrongPassword = createPool({ ...config, appPassword: 'deliberately-invalid-test-password' });
     try { await assert.rejects(wrongPassword.query('SELECT 1')); } finally { await wrongPassword.end(); }
     await migrate(config); await migrate(config);
-    const pool = createPool(config);
+    const pool = createPool(config,'quizflow',true);
     try {
       const migrations = await pool.query('SELECT version FROM schema_migrations');
-      assert.deepEqual(migrations.rows, [{ version: '001_environment' }]);
+      assert.deepEqual(migrations.rows.map(x=>x.version).sort(), ['001_environment','002_quizflow']);
       await pool.query('CREATE TABLE environment_test_marker (value text NOT NULL)');
       await pool.query('INSERT INTO environment_test_marker(value) VALUES ($1)', ['synthetic-restart-marker']);
       const version = await pool.query('SHOW server_version');
@@ -49,7 +49,7 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
       assert.deepEqual(health.json(), { status: 'ok', database: 'ready' });
       assert.equal(health.headers['cache-control'], 'no-store');
       assert.ok(!health.body.includes(config.dbPassword));
-      assert.equal((await app.inject({ url: '/api/teacher/activities', method: 'POST', payload: {} })).statusCode, 404);
+      assert.equal((await app.inject({ url: '/api/teacher/activities', method: 'POST', headers: {origin:'http://127.0.0.1:5173'}, payload: {} })).statusCode, 404);
     } finally { await app.close(); }
     await database.stop();
     const offline = await createApp(createPool(config));
@@ -60,7 +60,7 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
       assert.ok(!health.body.includes(config.dbPassword));
     } finally { await offline.close(); }
     database = await startDatabase(config);
-    const restored = createPool(config);
+    const restored = createPool(config,'quizflow',true);
     try {
       const marker = await restored.query('SELECT value FROM environment_test_marker');
       assert.deepEqual(marker.rows, [{ value: 'synthetic-restart-marker' }]);
@@ -74,9 +74,10 @@ test('Ctrl+C shuts down the dev process group without dumping connection details
   const dir = await mkdtemp(join(tmpdir(), 'qf-dev-stop-'));
   const apiPort = await freePort();
   const dbPort = await freePort();
+  const webPort = await freePort();
   const child = spawn(process.execPath, ['--import', 'tsx', 'tools/dev.ts'], {
     cwd: new URL('../', import.meta.url), detached: true,
-    env: { ...process.env, QF_DATA_DIR: dir, QF_DB_PORT: String(dbPort), QF_API_PORT: String(apiPort) },
+    env: { ...process.env, QF_DATA_DIR: dir, QF_DB_PORT: String(dbPort), QF_API_PORT: String(apiPort), QF_WEB_PORT: String(webPort) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';

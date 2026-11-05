@@ -1,10 +1,11 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hashPassword } from './server/security.js';
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
-export interface Config { dataDir: string; dbPort: number; apiPort: number; dbPassword: string }
+export interface Config { dataDir: string; dbPort: number; apiPort: number; webPort: number; dbPassword: string; appPassword: string; encryptionKey: string; teacherOwnerId: string; teacherHash: string }
 function port(value: string | undefined, fallback: number): number {
   const result = value === undefined ? fallback : Number(value);
   if (!Number.isInteger(result) || result < 1024 || result > 65535) throw new Error('Invalid local port');
@@ -22,9 +23,15 @@ export function loadConfig(): Config {
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
   }
   chmodSync(file, 0o600);
-  const saved: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  const saved = JSON.parse(readFileSync(file, 'utf8'));
+  if (!saved.appPassword || !saved.teacherOwnerId || !saved.encryptionKey || !saved.teacherHash) {
+    const teacherPassword = randomBytes(18).toString('base64url');
+    Object.assign(saved, { appPassword: randomBytes(32).toString('hex'), encryptionKey: randomBytes(32).toString('hex'), teacherOwnerId: randomUUID(), teacherHash: hashPassword(teacherPassword) });
+    writeFileSync(join(dataDir,'teacher-password.txt'),teacherPassword+'\n',{mode:0o600,flag:'wx'});
+    writeFileSync(file,JSON.stringify(saved)+'\n',{mode:0o600});
+  }
   if (!saved || typeof saved !== 'object' || !('dbPassword' in saved) || typeof saved.dbPassword !== 'string' || !/^[a-f0-9]{64}$/.test(saved.dbPassword)) {
     throw new Error('Local configuration invalid; preserve existing files and restore configuration');
   }
-  return { dataDir, dbPassword: saved.dbPassword, dbPort: port(process.env.QF_DB_PORT, 55432), apiPort: port(process.env.QF_API_PORT, 3000) };
+  return { dataDir, dbPassword: saved.dbPassword, appPassword:saved.appPassword, encryptionKey:saved.encryptionKey, teacherOwnerId:saved.teacherOwnerId, teacherHash:saved.teacherHash, dbPort: port(process.env.QF_DB_PORT, 55432), apiPort: port(process.env.QF_API_PORT, 3000), webPort: port(process.env.QF_WEB_PORT, 5173) };
 }

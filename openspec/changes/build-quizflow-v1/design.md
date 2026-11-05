@@ -1,6 +1,6 @@
 # QuizFlow｜OpenSpec 技術設計
 
-**設計提案，不是已實作系統。** 來源：CURRENT-FRD v1.3 §§1–16，已核准 DEC-001～010；下列 OS-D 編號僅是本組設計選擇，不冒充業務 DEC。
+**本機 .xlsx 產品路徑已實作；原生 Sheets 與全套驗收尚未完成。** 來源：CURRENT-FRD v1.3 §§1–16，已核准 DEC-001～010；下列 OS-D 編號僅是本組設計選擇，不冒充業務 DEC。
 
 ## Context
 
@@ -17,7 +17,7 @@
 
 ### OS-D01：單服務＋交易資料庫
 
-提案：React＋TypeScript UI；Node.js LTS＋TypeScript／Fastify API；PostgreSQL；ExcelJS 工作簿 adapter。使用單 API 服務和資料庫，不使用 Redis 分散式鎖或記憶體排行榜。版本在實作起點驗證相容、鎖定並記錄；本包未安裝任何套件。Fastify JSON Schema 同時約束輸入與輸出，但 schema 只使用程式內可信定義，不將使用者資料編譯成 schema。[官方文件](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/)
+提案：React＋TypeScript UI；Node.js LTS＋TypeScript／Fastify API；PostgreSQL；ExcelJS 工作簿 adapter。使用單 API 服務和資料庫，不使用 Redis 分散式鎖或記憶體排行榜。版本在實作起點驗證相容、鎖定並記錄；實際精確版本見 package.json／lockfile。輸入以程式內驗證與欄位白名單約束，輸出由 scoped DTO 建構，不將使用者資料編譯成 schema。[官方文件](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/)
 
 替代：純前端 localStorage 無法保證多工作階段原子性；SQLite 可符合小規模需求，但本組選 PostgreSQL row lock，便於明確演示跨請求競態。代價是本機須啟動 DB，README 必須提供可重現命令與資料保留位置。
 
@@ -168,3 +168,13 @@ EXT-01／02、EXT-03時區／表單；共同限制實際核定；teacher bootstr
 本機開發透過固定 `embedded-postgres@17.11.0-beta.19`（Node 啟動器的 beta 標籤）啟動 PostgreSQL17.11，只監聽 loopback、使用SCRAM；不變更業務資料庫與權威交易設計。此啟動器為開發便利選擇，非部署方案；目前驗證macOS ARM64，其餘平台未驗。
 Google Drive只存程式碼；執行資料與開發DB設定置於使用者本機非同步目錄，0700/0600且不進Git。真隨機秘密於首次啟動生成；初始化資料庫時以umask0077保護啟動器暫存密碼檔。不存在學生資料seed或教師登入假端點。
 本切片僅環境migration、健康檢查及環境頁；不消費共同組數／答案長度等暫定限制，不變更common核定狀態。業務授權、最小權限DB角色、正式schema與高風險交易測試仍屬後續任務。
+
+## 本機實作對照（2026-11-06）
+
+- 入口：`src/server/product.ts`、`security.ts`、`workbook.ts`；DB 約束：`db/migrations/002_quizflow.sql`；UI：`src/web/main.tsx`。
+- 資料模型將 SourceWorkbook／MappingVersion 凍結資訊存 activities 的 bytea／JSONB／雜湊，SubmissionAnswer 存 submissions.answers JSONB；概念實體未逐一拆表，完整子題集合仍於同交易驗證。
+- ExcelJS 用於解析／讀回，yauzl 有界解壓，fflate 保留原 ZIP entries；只替換目標 cell XML，檢查其他內容及原格式，避免重存整本工作簿破壞。
+- UI 750ms 短輪詢，失敗退避至 8 秒；先查本組 snapshot 才恢復未知提交。尚未完成全部斷線注入與 p95 負載驗收。
+- 本機 bootstrap 由 config 產生教師私密密碼檔、scrypt hash、獨立 owner；`quizflow_app` 為受限應用角色。
+- Google URL adapter 只有公開來源下載 .xlsx fallback；原生 copy／snapshot／completed／OAuth 設計仍未落地，不能把此 fallback 記為 3.6／7.4 完成。
+- 檢查與操作證據見 `docs/verification/PRODUCT-LOCAL.md`，未測分支保留 NOT_RUN。

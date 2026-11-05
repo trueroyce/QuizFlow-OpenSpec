@@ -16,11 +16,11 @@ async function stop() {
 try {
   database = await startDatabase(config);
   await migrate(config);
-  app = await createApp(createPool(config));
+  app = await createApp(createPool(config),config);
   await app.listen({ host: '127.0.0.1', port: config.apiPort });
-  web = await createServer({ server: { proxy: { '/api': `http://127.0.0.1:${config.apiPort}` } } });
+  web = await createServer({ server: { port: config.webPort, strictPort:true, proxy: { '/api': `http://127.0.0.1:${config.apiPort}` } } });
   await web.listen();
-  console.log('QuizFlow environment ready: http://127.0.0.1:5173 (Ctrl+C to stop; data is preserved).');
+  console.log(`QuizFlow environment ready: http://127.0.0.1:${config.webPort} (Ctrl+C to stop; data is preserved).`);
   for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void stop(); });
 } catch {
   await stop(); console.error('Environment startup failed; check ports and local PostgreSQL support. Existing data is preserved.'); process.exitCode = 1;
