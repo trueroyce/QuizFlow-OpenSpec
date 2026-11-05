@@ -1,0 +1,34 @@
+{
+  "baseline": "quizflow-frd-v1.3-2026-11-04-s15-s16-draft",
+  "snapshot_at": "2026-11-04T09:03:10Z",
+  "status": "candidate-not-git-tag",
+  "sources": [
+    {
+      "title": "02B｜CURRENT-FRD v1.3（第二輪審查版）",
+      "url": "https://app.notion.com/p/40ea2834bd4e81968379c0557d6b47c5",
+      "sha256_raw_snapshot": "59e73bc1d62be81ee2aff56c9edc1111039aa3352fd16ae839b7fcef7a3b03e9"
+    },
+    {
+      "title": "03｜需求審查與驗收測試",
+      "url": "https://app.notion.com/p/40ea2834bd4e81778566e2ec4a4600fb",
+      "sha256_raw_snapshot": "aa930dce84f6679cc43b4125654fe246d4d5bf6ad96323f21f6174db42bc9779"
+    },
+    {
+      "title": "03A｜OPEN-GAPS（待解問題）",
+      "url": "https://app.notion.com/p/40ea2834bd4e8189ad22dcf213c38ed4",
+      "sha256_raw_snapshot": "56361151b4ac3113b2a2f96a2ee95b8f90a23167ad7fbd5d10b5c2123a0884a1"
+    },
+    {
+      "title": "06｜決策與變更紀錄",
+      "url": "https://app.notion.com/p/40ea2834bd4e8199aeb4cba5df81c1f3",
+      "sha256_raw_snapshot": "5cfd4fdd2ee4cebc1bc92d5fe82fe73ed819df6dcedfb83963dd76d561e386fa"
+    }
+  ],
+  "files": {
+    "baseline/OPEN-GAPS.md": "9a3e7e0a27621c372e08487b9435451d987cf51e0264e5d5ff6ae48a805dfad1",
+    "baseline/DECISIONS.md": "e96d6ded20f3ab2f8d9bca665e56854bea4ba26347f35000457f2b12dcd5ca10",
+    "baseline/DECISIONS-source.md": "f8cd828b23535fe9ff50c1c046e4707f257865bb7a723796ed4a5e194e0f0c6e",
+    "baseline/CURRENT-FRD.md": "40884d52a6ebcce68241cddc59418fab9491c6a898318a5c05e1ae4a506e6e10",
+    "baseline/ACCEPTANCE-source.md": "463e1eab9309607482c1ce85b7c2f7d6edc190afda83f5a4866c501ab4bef301"
+  }
+}

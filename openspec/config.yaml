@@ -1,0 +1,24 @@
+schema: spec-driven
+context: |
+  QuizFlow is an independent OpenSpec implementation of the class team-answer competition.
+  Normative baseline: common/CURRENT-FRD.md v1.3 including sections 15 and 16.
+  Preserve DEC-001 through DEC-010, all 47 FR IDs, and common P1 targets.
+  Fastest valid submission is not correctness. No automatic grading.
+  WAITING -> ACTIVE -> ENDED is irreversible. Server authority determines ordering.
+  Protect teacher actions and hide other groups' answers, progress, and rank before ENDED.
+  Parse workbook layouts dynamically; confirm and freeze mapping; preserve the original.
+  Sheets/xlsx compliance, original-copy interpretation, deadline timezone and form remain unresolved.
+  This package contains planning documents only; do not implement, create repositories, or claim tests passed.
+rules:
+  proposal:
+    - Keep all new capability paths aligned with the spec folders.
+    - Separate shared product requirements from proposed implementation choices.
+  specs:
+    - Retain each v1.3 FR ID and use SHALL or MUST with explicit GIVEN/WHEN/THEN scenarios.
+    - Trace each requirement to current QF acceptance IDs.
+  design:
+    - Explain submit/end serialisation, authorization, scoped sync and workbook mapping failure modes.
+    - Do not treat proposed shared numerical limits as instructor requirements or approved decisions.
+  tasks:
+    - Leave implementation tasks unchecked until actual evidence is recorded.
+    - Every task must name its verification; tests and documentation travel with each feature slice.

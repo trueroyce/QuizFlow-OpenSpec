@@ -1,0 +1,50 @@
+# API與可見資料契約｜OpenSpec設計提案
+
+API路徑是本組實作提案，不是兩組必須同名的共同介面。共同要求是身份、狀態、有效性、順位與錯誤業務結果一致。所有端點仍須實作、測試及記錄精確OpenAPI版本；本文件不是已部署服務說明。
+
+## 路由與權限
+
+| 提案路徑／方法 | 身份 | 前置／可見資料 | 失敗與不變量 |
+|---|---|---|---|
+| POST /api/teacher/session | 獨立teacher啟動憑證 | 核發管理session，不接受group password | 未授權不建立owner；rate limit；不回秘密 |
+| POST /api/activities | teacher | groupCount，原子建立WAITING及N組 | 數值超限422；未授權401；零部分建立 |
+| GET /api/activities/:id/join-info | 同活動teacher owner | 活動碼、各組名稱及供分發密碼 | student/其他owner403，不快取秘密 |
+| POST /api/member/session | 訪客提供活動碼＋組密碼 | WAITING或ACTIVE；核發activity/group綁定session | JOIN_INVALID通用錯誤；ENDED409不新建 |
+| GET /api/activities/:id/snapshot | 有效teacher/member | 角色及phase限定DTO；同一一致讀取snapshot | 跨活動拒絕，不因錯誤回應洩漏他組 |
+| POST /api/activities/:id/source | owner，WAITING | .xlsx不可變來源快照及解析草案 | 損毀/超限/不支援明確拒絕，不假成功 |
+| POST /api/activities/:id/source-url | owner，WAITING，P1 | allowlist Sheets來源，成功後同解析流程 | 權限不足、429、timeout明示；不抓任意URL |
+| PUT /api/activities/:id/mapping-draft | owner，WAITING | 原題ID/子題ID與sheet/target，變更使舊確認失效 | 非法／重疊422；phase衝突409；不改原件 |
+| POST /api/activities/:id/mapping-confirm | owner，WAITING | 檢查完整、合法、無衝突，保存immutable version | 缺漏拒絕；與start/edit同Activity鎖序列 |
+| POST /api/activities/:id/start | owner | WAITING、至少1題及完整確認mapping | 無效門檻拒絕；ENDED不能重開 |
+| POST /api/activities/:id/questions/:qid/submissions | 成員session | ACTIVE，body僅requestId＋answers[subId]=rawText | 身份推導group，拒絕跨組欄位；既有首答不覆寫 |
+| POST /api/activities/:id/end | owner | ACTIVE；client二次確認後，server同鎖序列 | 重複ENDED返回既有狀態；不重開 |
+| GET /api/activities/:id/results | owner或ENDED有效member | owner可完整紀錄；member只ENDED他組資料 | pre-END member403，禁止預載全組資料 |
+| GET /api/activities/:id/export/workbook | owner，ENDED | 最終結果＋confirmedMapping＋原件快照 | 不符合phase/來源/保真驗證拒絕，不送部分成功 |
+| GET /api/activities/:id/export/csv | owner，ENDED，P1 | 全部有效提交每小題一列，文字安全處理 | 必須與結果一致，不提供學生直接匯出特權 |
+
+## 提交語意
+
+合法輸入：requestId為可重用於同一意圖的opaque識別；answers key集合恰好等於該題的subquestion IDs，各value為字串且符合共同長度／trim規則。不接受客户端groupId、rank、winner、acceptedAt、role或mappingVersion覆寫伺服器事實。
+
+成功回應可含 `status: accepted`、questionId、本組已接受rawText及activity phase。**ACTIVE學生回應不含rank、winner、acceptedEventSeq、全域eventCounter或任何其他組資料**。已接受後重送以 `already_submitted` 回既有本組狀態或409皆可，這兩種技術選擇不改共同業務結果；本組提案固定200既有狀態，便於回覆遺失復原。相同requestId不同payload可以409 REQUEST_REUSED，無覆寫。
+
+重送時先驗身份和題目歸屬再查既有紀錄，不能靠猜ID取得他人答案。伺服器僅在commit後回accepted；任何exception/timeout不回假成功。rank與winner到ENDED才進學生結果DTO。
+
+## 狀態與資料形狀
+
+- MemberPrepared／MemberActive：phase、活動展示名稱、所有題號／子題metadata、本組各題accepted與自身answers。沒有全組進度或排名。
+- TeacherMonitoring：phase、所有合法組別展示名稱、每題有效提交數、所有有效answers及rank、owner專用join資訊另端點取得。
+- MemberEnded／TeacherEnded：同一最終每題結果，包含無winner題、各有效組別、答案、rank；teacher另外可取得稽核歷程與檔案匯出。
+- Error：固定code、可理解message、可安全顯示field errors、request correlation；不包含SQL、stack、cookie、密碼或他組資料。
+
+## 錯誤與HTTP建議
+
+401未驗證／過期；403角色或owner不符；404不存在或不欲暴露的跨活動資源；409階段／已使用request衝突；422輸入／映射不合法；413實際大小超限；429核定限流；503暫時服務失敗。對加入流程不可利用不同狀態碼透露活動碼是否存在；無效活動與錯密碼採同一JOIN_INVALID回應類型。用 `Retry-After` 時不得夾帶秘密。
+
+任何錯誤都不應建立部分有效提交。涉及來源／mapping錯誤應保持原活動可診斷，不刪除已提交資料。「全部HTTP200但JSON失敗」不可被UI當成功；前後端共同遵守明確status語意。
+
+## 一致性與保密檢查
+
+寫入同活動state／mapping／submission及新member session皆按同一Activity lock序列。加入先在鎖外驗密碼，入鎖後再查phase／group／密碼版本，僅WAITING或ACTIVE可insert session並commit後核發cookie；end先commit時不得建立新身分。快照以同一DB讀取snapshot判定phase和資料scope。Cache-Control採private/no-store；跨身份快取key禁止共用。若用ETag，只雜湊該身份當下可見payload。輪詢不傳全域revision，否則他組作答會形成側漏。
+
+權限／DTO／反偽造欄位／錯誤code都要有contract tests；API路由是否存在、輸出JSON是否符合schema仍待實作後驗證。

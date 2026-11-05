@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-04",
+  "scope": "document_static_checks_only",
+  "status": "PASS",
+  "fr_count": 47,
+  "capability_count": 8,
+  "requirement_count_including_url_supplement": 48,
+  "scenario_count": 56,
+  "trace_rows": 47,
+  "planned_evidence_rows": 85,
+  "unchecked_implementation_tasks": 33,
+  "relative_links_checked": 80,
+  "issues": [],
+  "not_executed": [
+    "OpenSpec CLI validation",
+    "application tests",
+    "database concurrency tests",
+    "browser tests",
+    "workbook fixtures or export tests",
+    "GitHub publication",
+    "course form submission"
+  ]
+}

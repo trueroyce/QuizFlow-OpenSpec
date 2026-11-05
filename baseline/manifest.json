@@ -1,0 +1,6 @@
+{
+  "status": "REDIRECT",
+  "baseline": "QF-STARTER-2026-11-05-v1",
+  "current_manifest": "../BASELINE-MANIFEST.json",
+  "historic_source_manifest": "../docs/import-history/baseline--manifest.json"
+}
