@@ -160,3 +160,11 @@ URL只解析允許的HTTPS Google Sheets ID，拒絕任意URL、file、localhost
 ## Open Questions
 
 EXT-01／02、EXT-03時區／表單；共同限制實際核定；teacher bootstrap操作；library versions及格式支援；P1 URL存取路線。每題均有owner角色與關閉證據，見DELIVERY-PLAN，不以「程式能跑」替代外部確認。
+
+
+## Task 1.4 環境落地紀錄
+
+沿用 OS-D01：React/TypeScript + Fastify + 真實 PostgreSQL + ExcelJS，精確套件版本與 integrity 見 package.json/pnpm-lock.yaml。Node 固定24.22.1，pnpm11.25.0。
+本機開發透過固定 `embedded-postgres@17.11.0-beta.19`（Node 啟動器的 beta 標籤）啟動 PostgreSQL17.11，只監聽 loopback、使用SCRAM；不變更業務資料庫與權威交易設計。此啟動器為開發便利選擇，非部署方案；目前驗證macOS ARM64，其餘平台未驗。
+Google Drive只存程式碼；執行資料與開發DB設定置於使用者本機非同步目錄，0700/0600且不進Git。真隨機秘密於首次啟動生成；初始化資料庫時以umask0077保護啟動器暫存密碼檔。不存在學生資料seed或教師登入假端點。
+本切片僅環境migration、健康檢查及環境頁；不消費共同組數／答案長度等暫定限制，不變更common核定狀態。業務授權、最小權限DB角色、正式schema與高風險交易測試仍屬後續任務。

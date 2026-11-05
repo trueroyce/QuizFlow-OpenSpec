@@ -2,7 +2,57 @@
 
 兩組共同查看：[功能對照與證據](docs/FEATURE-COMPARISON.md)、[變更時如何一併更新](docs/FEATURE-COMPARISON-GUIDE.md)。對照表由既有追溯／ledger 產生並版控，不手改第二份狀態。
 
-教師匯入Guided Notes，學生分組簡答搶答，結束後回填最快有效答案。共同需求為CURRENT-FRD v1.3；本Repo目前只有規格，尚無可執行產品，產品測試全部NOT_RUN。完整操作手冊由PM提供。
+教師匯入Guided Notes，學生分組簡答搶答，結束後回填最快有效答案。共同需求為CURRENT-FRD v1.3；目前完成 task 1.4 的本機開發環境，可啟動環境確認頁、API 與 PostgreSQL；搶答業務功能尚未實作，產品測試仍全部 NOT_RUN。完整操作手冊由PM提供。
+
+
+## 啟動本機開發環境（task 1.4）
+
+本切片只有環境確認頁與健康端點。建組、登入、匯入、作答、結束及回填會在後續任務實作。
+請先使用 Node **24.22.1**、pnpm **11.25.0**；產品依賴精確版本見 package.json 和 pnpm-lock.yaml。
+
+在 repo 根目錄分別執行：
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+打開 **http://127.0.0.1:5173**；成功時顯示「本機環境已就緒」。API 是 `http://127.0.0.1:3000/api/health`，資料庫未就緒時返回 503，不顯示假成功。
+按 **Ctrl+C** 停止網站、API 與本輪啟動的資料庫；再次 `pnpm dev` 會沿用資料。
+
+此 Mac 的舊 Node/Xcode/PostgreSQL 不相容，可直接雙擊根目錄的 **啟動開發環境.command**；它優先使用已驗證的 Codex 隨附 runtime，不修改個人 shell 設定。
+若需手動執行下列命令，可先用非 login 終端機讀入 `source tools/local-env.sh`。
+
+### 資料庫、資料與憑證
+
+開發使用 `embedded-postgres` 啟動真實 PostgreSQL **17.11**，不依賴 Docker 或 Homebrew。Node 啟動器版本為 `17.11.0-beta.19`，是 beta 標籤的開發工具；目前實測 macOS ARM64，其餘平台未測，不作正式部署方案。套件與平台二進位受 lockfile 固定，必要建置腳本明列於 pnpm-workspace.yaml。
+
+資料庫、隨機產生的開發 DB 密碼預設放在 **`~/.quizflow-local/<此 checkout 的識別碼>/`**，不放進 Google Drive 或 Git；目錄權限 0700、config.json 權限 0600。請保留整個目錄，尤其 config.json 與 postgres/ 要成對保存。啟停不會刪除資料，不提供自動 reset/清資料命令。
+
+本機 PostgreSQL 只監聽 `127.0.0.1:55432`，使用 SCRAM 驗證。API 只監聽 `127.0.0.1:3000`。`quizflow_dev` 為此切片的本機開發資料庫管理角色；後續業務任務需另落實應用角色及教師／學生授權，不宣稱本切片已提供。
+
+需要調整執行環境時，可匯出 `.env.example` 列出的環境變數；該檔僅供參考，啟動器不會自動讀 `.env`。請勿在 repo 寫入真正憑證。`QF_DATA_DIR` 必須是同步資料夾以外的絕對路徑；更換路徑會使用另一個獨立資料庫，不是搬移或刪除原資料。
+
+若要分開啟動，在各自的 repo 根目錄終端機依序執行：
+
+1. `pnpm db`：啟動 PostgreSQL，佔一個終端機。
+2. `pnpm db:migrate`：套用環境 schema migration，可安全重跑；尚無業務 schema 或 teacher bootstrap。
+3. `pnpm build`：型別檢查及產生網站。
+4. `pnpm start`：啟動 API 並提供已編譯網站，打開 `http://127.0.0.1:3000`。
+
+先停止 API，再以 Ctrl+C 停止 DB。端口衝突時保留既有服務／資料，查清用途後才調整設定；不要刪資料庫排錯。
+
+### 本切片驗證
+
+```sh
+pnpm check
+pnpm test:environment
+pnpm build
+pnpm openspec validate build-quizflow-v1 --strict --no-interactive
+python3 tools/validate_documents.py
+```
+
+環境測試使用獨立暫存資料庫與合成字串，驗證錯誤密碼拒絕、migration 重跑、API 健康／DB 離線 503、資料跨 DB 重啟保存、私密設定權限。它不是 93 項產品測試或人工驗收。實際結果及乾淨目錄驗證見 [環境切片證據](docs/verification/ENVIRONMENT-1.4.md)。
 
 ## 依課堂流程開始
 

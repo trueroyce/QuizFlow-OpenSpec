@@ -1,0 +1,40 @@
+{
+  "name": "quizflow-openspec",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.1 <25"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "tsx tools/dev.ts",
+    "dev:web": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "db": "tsx tools/database.ts",
+    "db:migrate": "tsx tools/migrate.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx src/server/start.ts",
+    "check": "tsc --noEmit",
+    "test:environment": "tsx --test tests/environment.test.ts",
+    "openspec": "openspec"
+  },
+  "dependencies": {
+    "@fastify/static": "10.1.10",
+    "exceljs": "4.4.0",
+    "fastify": "5.12.8",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.16.0",
+    "@types/node": "26.6.6",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "embedded-postgres": "17.11.0-beta.19",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.3.5"
+  }
+}

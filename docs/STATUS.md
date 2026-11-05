@@ -1,11 +1,11 @@
-# 首次交付狀態｜2026-11-05 UTC
+# 目前交付狀態｜2026-11-06 Asia/Taipei
 
 - 已準備：共同基線八檔、第一版 Prompt、完整框架規格／設計／任務、FR 追溯與驗收計畫。
-- 應用程式：NOT_IMPLEMENTED。本 Repo 目前不是可啟動系統。
+- 應用程式：task 1.4 本機環境可啟動；業務功能 NOT_IMPLEMENTED。環境證據見 [ENVIRONMENT-1.4](verification/ENVIRONMENT-1.4.md)。
 - 產品／工作簿／權限／競態／人工驗收：NOT_RUN。狀態表是待執行模板。
-- OpenSpec 官方 CLI：BLOCKED，本次執行環境 PATH 未找到 `openspec`。這只說明本環境，不代表他人不能安裝或執行。
+- OpenSpec 官方 CLI：1.16.0 已安裝，status與strict validate成功；已補Codex整合。尚未Sync／Archive。
 - 跨組交付：Spec Kit 的三圖、PNG與Diagram First由另一Repo處理；不把Spec Kit工具步驟硬套成本組Apply門檻。
-- 圖碼一致性：NOT_RUN，目前無產品程式。
+- 圖碼一致性：NOT_RUN，目前只有環境骨架，無業務產品。
 - 課程規範與期限問題：EXT-01／02／03 仍 OPEN。
 - 共同限制：PROPOSED，待兩組核定。
 - Demo／最終表單：NOT_RUN。
@@ -29,4 +29,4 @@
 
 ## SHEETS-FEASIBILITY-r1
 
-僅文件與排程更新，35項任務未勾、93項產品／工程驗收NOT_RUN。來源唯讀檢視另記READ_ONLY_REVIEWED；產品OAuth、copy/write、完整merge／保真、真實E2E均未執行。1.5是準備，3.6是獲准後的真實spike，7.4仍P1 URL整合，8.1負責GS-F08。不變DEC-010／47FR／順位計分，EXT-01／02未關閉。
+歷史修訂當時僅文件與排程更新；目前task 1.4環境進度見上方證據，93項產品／工程驗收仍NOT_RUN。來源唯讀檢視另記READ_ONLY_REVIEWED；產品OAuth、copy/write、完整merge／保真、真實E2E均未執行。1.5是準備，3.6是獲准後的真實spike，7.4仍P1 URL整合，8.1負責GS-F08。不變DEC-010／47FR／順位計分，EXT-01／02未關閉。
