@@ -51,3 +51,7 @@
 ## Review Gates
 
 可立刻評審此文件及進行已授權的後續規劃。正式實作／發布前，兩組確認共同限制、選定 P1、來源標記及外部風險處理。這些是專案品質門檻，不宣稱 OpenSpec 工具強制階段順序。
+
+## 工程驗證順序修訂｜SHEETS-FEASIBILITY-r1
+
+在主要功能擴展前驗證真實Sheets完整來源snapshot→動態映射→獨立完成版→讀回。只前移工程風險驗證；共同P1 URL UI、47 FR、DEC-010、.xlsx fallback及EXT-01／02保留。沒有改提交順位／計分或授權新增OAuth。所有GS案例NOT_RUN。

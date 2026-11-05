@@ -61,3 +61,11 @@ EXT-01／02（課程接受 .xlsx 中介與完成版副本）、EXT-03（截止�
 ## 獨立審查後修正
 
 初始交接回歸程式不再列為日常門檻；有Apply／Archive等進度時清楚SKIP。日常仍跑validate_documents.py。proposal的Impact僅將舊quality路徑改為common/與docs/，未更動需求。Starter Prompt改成按階段選審查段或已獲准實作段，不整份混貼。
+
+## SHEETS-FEASIBILITY-r1工程前置修訂
+
+從e0245a93cd2a5613ee55eeaf5ea2952943e3b15b的完整遠端快照另建staging。新增共同Sheets附錄與GS-F01～08，1.5文件準備／3.6早期spike，7.4依賴3.6；保留33原task ID、47FR、DEC及P1分類、xlsx與EXT01/02。所有案例仍NOT_RUN，未做OAuth／copy／write／產品實作。歷史報告只代表當時快照。
+
+### 本修訂獨立審查修正
+
+來源指紋包含所有答案原值；完成版比對以expected_write_set E＝實際written_cells W為前提，只豁免W的精確答案值差異，未作答格與格式不豁免。runtime機器verified與GS-F04／08人工驗收分開，不要求每次匯出等人看表。OpenSpec檢查原始與選定Change中明列task ID依賴及manifest登記邊的未知ID／循環；未結構化群組敘述仍需人工審查，不冒稱全部自然語言DAG已解析。

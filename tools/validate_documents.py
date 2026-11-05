@@ -47,6 +47,44 @@ def task_rows(path):
     # Match OpenSpec's checkbox semantics: only x/X (with optional spaces) is done.
     return [(m.group(2), m.group(1).strip().lower() == 'x') for m in re.finditer(r'^- \[([^\]]*)\]\s+(\d+\.\d+)\b', read(path), re.M)]
 
+def inspect_dependency_graph(task_file, registered_edges):
+    # Explicit task IDs only; natural-language group prerequisites need human review.
+    task_lines = re.findall(r'^- \[[^\]]*\]\s+(\d+\.\d+)\s+(.*)$', read(task_file), re.M)
+    graph = {task_id: set() for task_id, _ in task_lines}
+    graph_errors = []
+    if len(task_lines) != len(graph):
+        graph_errors.append('duplicate task ID in original change')
+    for task_id, line in task_lines:
+        for clause in re.findall(r'依賴[：:]?([^；;\n]+)', line):
+            graph[task_id].update(re.findall(r'\d+\.\d+', clause))
+    for task_id, parents in registered_edges.items():
+        if task_id not in graph or not isinstance(parents, list) or not all(isinstance(parent, str) for parent in parents) or len(parents) != len(set(parents)):
+            graph_errors.append('invalid registered dependency: ' + task_id)
+            continue
+        if not set(parents) <= graph[task_id]:
+            graph_errors.append('registered edge missing in task text: ' + task_id)
+        graph[task_id].update(parents)
+    for task_id, parents in graph.items():
+        unknown = parents - set(graph)
+        if unknown:
+            graph_errors.append(task_id + ' unknown dependency: ' + ','.join(sorted(unknown)))
+    done, active = set(), []
+    def visit(task_id):
+        if task_id in active:
+            graph_errors.append('cycle: ' + ' -> '.join(active[active.index(task_id):] + [task_id]))
+            return
+        if task_id in done:
+            return
+        active.append(task_id)
+        for parent in sorted(graph[task_id]):
+            if parent in graph:
+                visit(parent)
+        active.pop()
+        done.add(task_id)
+    for task_id in sorted(graph):
+        visit(task_id)
+    return graph_errors
+
 def proposal_capabilities(proposal):
     paths = set()
     for section in re.finditer(r'^### (?:New|Modified) Capabilities\s*\n(.*?)(?=^###? |\Z)', proposal, re.M | re.S):
@@ -80,7 +118,7 @@ def approval_record(limits):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--initial', action='store_true', help='Check the original unimplemented snapshot only; not for ordinary development.')
+    parser.add_argument('--initial', action='store_true', help='Check the versioned unimplemented handoff snapshot only; not for ordinary development.')
     parser.add_argument('--peer', type=Path, help='Other repo root for byte-identical common/ snapshot comparison.')
     parser.add_argument('--change', help='Active name or archived name; auto-select only when unambiguous.')
     args = parser.parse_args()
@@ -152,11 +190,38 @@ def main():
     check('FR/story/spec/test/task trace resolves before and after Archive', not trace_errors, ', '.join(trace_errors))
     original = locate_change(manifest['initial_change'])
     original_tasks = task_rows(original/'tasks.md')
-    check('original task IDs retained; additions allowed', set(manifest['initial_tasks']) <= {x[0] for x in original_tasks})
+    snapshot_tasks = manifest.get('snapshot_tasks', manifest['initial_tasks'])
+    check('original and revised snapshot task IDs retained; additions allowed', set(manifest['initial_tasks']) <= set(snapshot_tasks) <= {x[0] for x in original_tasks})
+    gs_ids = {f'GS-F{n:02}' for n in range(1, 9)}
+    appendix = read('common/SHEETS-FEASIBILITY.md')
+    appendix_rows = re.findall(r'^\| (GS-F\d{2}) \|', appendix, re.M)
+    check('Sheets appendix has eight distinct engineering cases', len(appendix_rows) == 8 and set(appendix_rows) == gs_ids and manifest['counts'].get('sheets_feasibility_cases') == 8)
+    # These are the added engineering dependencies, not a replacement for native tasks.
+    required_edges = {'1.5': {'1.1'}, '3.6': {'1.4','1.5','3.1','3.2','3.3'}, '7.4': {'3.6','5.1'}}
+    declared_edges = manifest.get('sheets_task_dependencies', {})
+    task_text = read(original/'tasks.md')
+    dependency_errors = []
+    for task_id, expected in required_edges.items():
+        declared = set(declared_edges.get(task_id, []))
+        line = re.search(r'^- \[[^\]]*\]\s+' + re.escape(task_id) + r'\s+.*$', task_text, re.M)
+        dependency_clause = re.search(r'依賴：([^；\n]+)', line.group(0)) if line else None
+        actual = set(re.findall(r'\d+\.\d+', dependency_clause.group(1))) if dependency_clause else set()
+        if not expected <= declared <= actual or not declared <= {x[0] for x in original_tasks}:
+            dependency_errors.append(task_id)
+    check('Sheets preparation, spike and P1 integration dependencies remain explicit', not dependency_errors, ', '.join(dependency_errors))
+    graph_errors = inspect_dependency_graph(original/'tasks.md', declared_edges)
+    if selected != original:
+        graph_errors += ['selected change: ' + error for error in inspect_dependency_graph(selected/'tasks.md', {})]
+    check('selected/original explicit and registered task dependencies use known IDs and are acyclic', not graph_errors, '; '.join(graph_errors))
+    native_spec = ROOT/'openspec/specs/sheets-link-import/spec.md'
+    if not native_spec.is_file():
+        native_spec = original/'specs/sheets-link-import/spec.md'
+    check('Sheets capability keeps GS scenarios through active and archived layouts', gs_ids <= set(re.findall(r'GS-F\d{2}', read(native_spec))))
     with (ROOT/'docs/evidence/test-results.csv').open(encoding='utf-8', newline='') as f:
         ledger = list(csv.DictReader(f))
     ledger_ids = [r['test_id'] for r in ledger]
     check('ledger retains shared and risk cases without duplicate IDs', len(ledger_ids) >= counts['planned_test_cases'] and len(set(ledger_ids)) == len(ledger_ids) and qf <= set(ledger_ids) and {f'QF-H{n:02}' for n in range(1,21)} <= set(ledger_ids) and {f'QF-P1-URL{n:02}' for n in range(1,4)} <= set(ledger_ids))
+    check('Sheets engineering cases are retained in the product ledger', gs_ids <= set(ledger_ids))
     check('product status vocabulary is valid', all(r['status'] in STATUSES for r in ledger))
     invalid = []
     for row in ledger:
@@ -181,7 +246,7 @@ def main():
                 broken.append(f'{path.relative_to(ROOT)} -> {target}')
     check('current local Markdown links resolve', not broken, '; '.join(broken))
     if args.initial:
-        check('initial change is active and has original task set', original.parent == ROOT/'openspec/changes' and {x[0] for x in original_tasks} == set(manifest['initial_tasks']))
+        check('initial change is active and has this revision task set', original.parent == ROOT/'openspec/changes' and {x[0] for x in original_tasks} == set(snapshot_tasks))
         check('initial snapshot tasks are all unfinished', not any(done for _, done in original_tasks))
         check('initial product tests are all NOT_RUN', all(r['status'] == 'NOT_RUN' for r in ledger))
         check('initial shared limits remain proposed', status == 'PROPOSED' and '尚待兩組' in limits)

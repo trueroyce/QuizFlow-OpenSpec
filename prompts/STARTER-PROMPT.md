@@ -11,7 +11,7 @@
 1. common/BASELINE.md（本次交接版號、來源與狀態）
 2. common/CURRENT-FRD.md（v1.3 第 1–16 節，47 條 FR）
 3. common/ACCEPTANCE.md（現行 47 條 QF-M 驗收與 15 項補充檢查）
-4. common/DECISIONS.md、common/OPEN-GAPS.md、common/SHARED-LIMITS.md
+4. common/DECISIONS.md、common/OPEN-GAPS.md、common/SHARED-LIMITS.md、common/SHEETS-FEASIBILITY.md
 5. 本 Repo 的 README、AGENTS.md 與現有工具文件。
 
 若 Repo 採其他路徑，先依 README 找到對應文件，列出對照，不另造第二份衝突基線。若缺少文件，可使用下列已知 Notion 來源補齊；若連結無法讀取，明確列出缺檔，先完成不依賴缺檔的工作，不憑記憶編造規格。
@@ -40,6 +40,8 @@
 - 題組只有一個順位與同一筆勝出答案，不能把多組最快小題拼在一起。官方單題範本 6 題／6 格；題組功能啟用時另驗 4 題／6 格。另用移列／移欄／改工作表名變體檢查非硬編碼。
 
 目前 .xlsx 中介與完成版副本是否符合課堂要求仍待助教確認（EXT-01／02）；課程截止時區與提交入口也未確認。可以將影響隔離並繼續規格設計，不能偽稱外部已認可，不能直接覆寫線上原表。兩組的組數、答案長度、檔案大小、工作階段及重啟保留範圍須共同決定；既有數值提案標為 PROPOSED，不自行當成 APPROVED。
+
+工程修訂SHEETS-FEASIBILITY-r1只前移驗證：先1.5文件準備，獲准後3.6做真實Sheets完整snapshot凍結→動態mapping→獨立完成版→RAW/stringValue寫入及讀回。P1 URL UI仍7.4，GS-F08待完整產品；原件與snapshot禁止寫答案，copy/write未知先查再重試，.xlsx與EXT-01／02保留。新增OAuth／服務帳號／持續token需當次授權，本輪不可做。所有GS案例NOT_RUN，不改順位或計分。
 
 ## 三、工作方式與驗收
 先盤點現有檔案、Git 狀態、工具版本與既有變更；沿用現有內容，只補缺漏和修正衝突，不重新產生一套平行文件。使用真實工具版本及 help／專案指令確認語法，聊天 slash command 不等於 shell 命令。缺少工具時記錄缺口與可用替代方案，不假裝已執行。
@@ -93,7 +95,7 @@
 
 ## 先做而非先美化
 
-1. 單題真工作簿讀寫保真與未知變體mapping。
+1. 先1.5文件準備；明確獲准後3.6真實Sheets前置spike，完整快照／原件保護／RAW讀回／未知變體mapping與.xlsx保真。固定winner只驗工程，不算完整產品GS-F08。
 2. 真授權與同組唯一提交／end barrier。
 3. 角色最小DTO、斷線／回覆遺失復原。
 4. 教師＋至少兩組完整P0流程及原題回填。

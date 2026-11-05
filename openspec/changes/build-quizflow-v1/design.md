@@ -31,10 +31,10 @@
 | Group | id、activityId、displayName、passwordHash、教師專用加密 display secret；unique(activityId, displayName) |
 | MemberSession | tokenHash、activityId、groupId、issuedAt、lastUsedAt、expiresAt；不含個人姓名需求 |
 | TeacherSession | tokenHash、teacherOwnerId、expiry；不與 Group 憑證相通 |
-| SourceWorkbook | id、immutableBlobPath、SHA-256、format、size、sheet metadata、unsupportedFeatures |
+| SourceWorkbook | id、format、size、immutableBlobPath及fileSHA256（xlsx）；或originalId/snapshotId、canonicalFingerprint（原生）；完整sheet metadata、unsupportedFeatures |
 | Question | opaque stable id、activityId、sourceLabel、displayOrder；題組是一個競爭單位 |
 | Subquestion | opaque stable id、questionId、sourceLabel、ordinal；單題仍有一個 subquestion |
-| MappingVersion | id、activityId、sourceId、status、confirmedAt、contentHash |
+| MappingVersion | id、activityId、sourceId、status、confirmedAt、sourceFingerprint、contentHash |
 | AnswerTarget | mappingVersionId、subquestionId、sheet identity/name、A1 anchor、merge range、candidate evidence |
 | Submission | id、activityId、questionId、groupId、requestId、acceptedEventSeq、rank、acceptedAt；unique(activityId,questionId,groupId) 與 unique(activityId,questionId,rank) |
 | SubmissionAnswer | submissionId、subquestionId、rawText；所需小題集合恰好齊全，同交易建立 |
@@ -94,30 +94,40 @@ A1提交後A2同步更新；B看不到A的作答變化。重連先覆蓋本地�
 ### OS-D07：動態解析與映射版本
 
 1. 檔案入口檢查副檔名、OOXML類型、實際大小與展開上限，拒絕損毀／密碼加密／巨集不支援輸入；不執行公式或外部連結。
-2. 原檔獨立保存並計SHA-256；解析不能修改原件。讀所有候選sheet metadata、值、合併範圍、可辨標記、題號與子題結構。
+2. 原檔獨立保存：xlsx計檔案SHA-256；原生Sheets先完整copy為snapshot、讀回核對全部tabs，保存canonical結構指紋而非冒稱xlsx檔案hash。解析不能修改original或snapshot。讀所有候選sheet metadata、值、合併範圍、可辨標記、題號與子題結構。
 3. 依標記／題號鄰近結構／格式提出候選，附來源與歧義，不以「所有空白」當答案，不以6題或4題常數當輸出。
 4. 每題及子題有穩定opaque ID；同一解析版本中人工改格不改ID。顯示題號可以重複，但需教師選定來源／校正或排除重複，不能靠排序猜對應。
-5. 對每格保存 sheet identity與名稱、A1、merge範圍；合併格canonical target為左上主格。相同sheet同一合併區間映射視為衝突。
+5. 對每格保存 worksheet identity與名稱、question/part ID、A1、merge範圍、mapping version與source fingerprint；合併格canonical target為左上主格。相同sheet同一合併區間映射視為衝突。
 6. 教師預覽題數、格數、題號、小題及目標highlight；人工選格必須明確標成答案區，拒絕公式、題目文字、越界、缺漏與重疊。不是讓校正變成可任意覆寫所有內容。
-7. 確認時重新驗證完整性，保存 mapping hash/version與source hash；開始再次驗。修改、確認和開始皆持同一Activity鎖，避免開始與校正競態。WAITING重新匯入或校正會取消原確認；ACTIVE之後禁止換來源／映射。
+7. 確認時重新驗證完整性，保存 mapping hash/version與source fingerprint（xlsx hash或原生canonical結構指紋）；開始再次驗。修改、確認和開始皆持同一Activity鎖，避免開始與校正競態。WAITING重新匯入或校正會取消原確認；ACTIVE之後禁止換來源／映射。
+
+題組G5/G6/G8/G9在官方樣本是小題標記，不是答案格。候選格與merge必須動態核對，座標僅用作fixture oracle。
 
 位置變更的新檔重新解析，存入新A1是正確映射，不等於硬編碼。某些格式無法確定就停止並要求人工校正，不靜默猜測。P1題組一題多小題，官方樣本4題／6格，不可拆成6題。
 
 ### OS-D08：原工作簿完成版與文字安全
 
-ENDED後載入同一source hash的不可變原檔副本、同一confirmedMapping、同一最終結果snapshot，逐題取rank1那筆全部小題rawText，只改其target cell。沒有效答案不寫入。用工作簿字串型別，不把以`= + - @`起首內容當formula；UI使用text rendering，不用HTML插入。
+ENDED後載入同一source fingerprint（.xlsx hash或原生canonical結構指紋）的不可變來源副本、同一confirmedMapping、同一最終結果snapshot，逐題取rank1那筆全部小題rawText，只改其target cell。沒有效答案不寫入。用工作簿字串型別，不把以`= + - @`起首內容當formula；UI使用text rendering，不用HTML插入。
 
-匯出先寫暫存檔 → 重新讀取比對 → 成功後提供檔案；失敗不送可誤認成功的殘缺下載。檢查 sheet名稱／數量、非目標值與公式、合併區間、行高列寬、字型填色邊框對齊、number format與列印設定等支援特徵，並人工開Excel或Sheets檢視。任何不支援特殊物件必須在匯入預覽列出限制或拒絕，不宣稱所有xlsx保真。ExcelJS僅為adapter候選，保真性由測試決定，不由選用套件名稱決定。[官方專案](https://github.com/exceljs/exceljs)
+匯出先寫暫存檔 → 重新讀取比對 → 成功後提供檔案；失敗不送可誤認成功的殘缺下載。檢查 sheet名稱／數量、非目標值與公式、合併區間、行高列寬、字型填色邊框對齊、number format與列印設定等支援特徵，並在對應人工驗收案例開Excel或Sheets檢視；不把每次匯出的人工作業設為runtime成功門檻。任何不支援特殊物件必須在匯入預覽列出限制或拒絕，不宣稱所有xlsx保真。ExcelJS僅為adapter候選，保真性由測試決定，不由選用套件名稱決定。[官方專案](https://github.com/exceljs/exceljs)
 
 原件hash不變；兩次匯出語意相同，不要求zip二進位完全一致。下載檔名區分 `original` 和 `completed`；完成版不是結果摘要表。來源缺失／hash改變／mapping缺失／磁碟滿時停止匯出並保留原活動結果。
 
+原生Sheets路徑遵守common/SHEETS-FEASIBILITY.md：從同一凍結snapshot再copy整個工作簿成completedId，不能結算時重copy原件。重新讀metadata匹配tabs／merge anchor，不假設sheetId不變。write guard禁止originalId／snapshotId；只用stringValue或RAW和最小field mask更新合法目標，不寫非目標格式或公式。runtime只在機器讀回型別、預期答案、未寫入格與必要格式檢查通過後才標verified；GS-F04／GS-F08須另留人工看表驗收證據，但不要求每次匯出先人工看表。runtime verified不等於人工驗收PASS；.xlsx fallback持續保留。
+
+來源canonical fingerprint包含所有tabs每格原值、型別與公式，包含所有答案目標原值，不能只算非目標格。由最終winner與凍結mapping推導expected_write_set E，實際written_cells W須等於E；完成版diff只允許W內本次有winner且實際寫入格的userEnteredValue改成精確預期字串；其格式仍保留，未作答答案格及其他未寫入格須與snapshot一致。所有mapping targets一律豁免的比較是不合法的，外部改未作答格應被檢出。
+
+copy/write並非跨API原子，輸出operation記pending／verified／failed／unknown、操作識別及已知副本ID。逾時先查證實際結果再決定重試，無法確認則unknown交人工，不盲重複copy、不自動刪除或改共享。來源確認後變動不影響已凍結輸出；snapshot或mapping fingerprint變動則停止。GS-F01～07是早期固定winner fixture驗證；GS-F08待完整產品活動。
+
 CSV：每有效提交的每小題一列，包含原題號、小題、組別、原答案的安全文字表示、權威序號、順位與winner flag。所有不受信任文字欄位（含來源題號／小題標籤）都作安全編碼，不只答案。若原文以單引號、TAB、CR或LF起首，或略過前導共同空白集合後以 =、+、-、@ 起首，先加一個單引號；其他原文不改。原有單引號因此變成雙單引號，解碼時只在第一個單引號後符合上述需編碼條件（另一單引號、TAB/CR/LF或危險公式前綴）時移除第一個，避免與原字串混淆。再以CSV引號規則處理逗號／雙引號／換行，UTF-8編碼明示。核對時解開安全編碼再比rawText；實際Excel／Sheets開啟亦須驗證不執行公式。不能為字串表面相同而執行公式。
 
-### OS-D09：Google Sheets URL P1 adapter
+### OS-D09：Google Sheets前置spike與共同P1 URL整合
 
-把URL解析成受允許Google Sheets文件ID，不把任意URL轉成伺服器抓取；拒絕file、localhost、私網／轉址逃逸、非HTTPS、非allowlist。使用公開可讀或明確授權的受支援讀取流程；不自動擴權、公開工作表或儲存未授權OAuth token。權限不足、連結無效、429、逾時需可理解錯誤，不當空表成功。
+URL UI仍是共同P1，僅把原生資料與權限可行性spike前移到3.6；不改47 FR、DEC-010或提交順位／計分規則。先以1.5整理文件與可用來源，獲准實作後用真實兩樣本完成GS-F01～07，7.4再整合產品URL入口及已驗證輸出路線，8.1完成真實GS-F08。
 
-取得來源快照後走同一mapping／export流程，source記URL與時間，活動開始後不跟隨遠端編輯。外部取得與授權方式仍需spike驗證；若需要新增OAuth grant，由使用者完成所需授權。不得以URL匯入做了就聲稱已符合「直接寫回原線上表」。若TA要求線上寫回，先解決EXT-02與DEC-010，不直接改原表。
+URL只解析允許的HTTPS Google Sheets ID，拒絕任意URL、file、localhost、私網及轉址逃逸。使用受支援且明確授權的存取流程；既有助理連線可讀不等於產品OAuth已授權。評估per-file drive.file及選檔，但不保證任意URL可用；新增OAuth grant、服務帳號、token保存或持續存取須當次授權。本次只改文件，不執行上述授權。
+
+確認來源可讀／完整可copy／目的可寫與繼承權限，不要求公開或擴權。403/404/429、授權撤銷、逾時都明示，不當空表成功。original、snapshot、completed三ID分開，完整來源凍結及寫入讀回詳OS-D07～08與共同附錄。技術spike不能關閉EXT-01／02；若課程另要求原線上ID更新，先處理與DEC-010相容的明確決策，不直接改原表。
 
 ### OS-D10：可存取性與展示
 
@@ -129,6 +139,7 @@ CSV：每有效提交的每小題一列，包含原題號、小題、組別、�
 |---|---|
 | EXT-01／02 課程不接受xlsx或副本 | 提前由授權同學詢問，保留adapter邊界；未答覆不關閉風險 |
 | 解析器只適用熟悉樣本 | 未見過的移位／多sheet／合併格fixture和人工校正驗證 |
+| ENG-06原生Sheets權限／快照／完成版尚未證明 | 前移3.6真實spike，GS-F01～07與完整產品後GS-F08分開，EXT-01／02不因技術成功關閉 |
 | workbook reader/writer損失版面 | 範本保真spike先做，列出支援契約，遇 unsupported 明確阻擋 |
 | Activity row lock吞吐有限 | 測20組，不過早分散鎖；若達不到目標先量測transaction時間 |
 | polling帶來延遲與洩漏 | scoped DTO／ETag；健康本機p95實測，不承諾跨網路公平 |
@@ -144,7 +155,7 @@ CSV：每有效提交的每小題一列，包含原題號、小題、組別、�
 單元：空白集合、答案集合、範圍／合併canonicalization、rank投影、CSV文字安全。
 整合：真PostgreSQL交易及獨立連線barrier、API權限與DTO、不可變source與mapping。
 端對端：teacher＋A1/A2＋B1隔離contexts，離線／回覆丟失／遲到狀態、手機UI。
-人工：工作簿保真、實體Sheets開啟、未知版型校正、≤5分鐘Demo。具體案例及證據模板在quality與evidence，**目前全部產品測試未執行**。
+人工：工作簿保真、實體Sheets開啟、未知版型校正、≤5分鐘Demo。具體案例及證據模板在docs/ACCEPTANCE.md、common/SHEETS-FEASIBILITY.md與docs/evidence/，**目前全部產品測試未執行**。
 
 ## Open Questions
 

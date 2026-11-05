@@ -25,3 +25,15 @@
 | DEC-008 | activity-identity／teacher-console；QF-M01-01、QF-M05-01 |
 | DEC-009 | guided-notes；QF-M02-05／06／07、QF-H10～13 |
 | DEC-010 | guided-notes／results-reporting；QF-M02-09、QF-M07-04、QF-H14 |
+
+
+## Sheets工程附錄追溯（不改47列FR矩陣）
+
+| 附錄案例 | 工程實作／整合任務 | 既有需求關係與限制 |
+|---|---|---|
+| GS-F01～02 | 3.6，3.1～3.3提供來源／映射基礎 | FR-M02-01～07、共同P1來源及題組；1.5只準備契約，不是執行產品測試 |
+| GS-F03～05 | 3.6、5.1、7.4 | FR-M02-08／09、FR-M07-04、DEC-010、QF-S08；原85案保留 |
+| GS-F06～07 | 3.6、5.1、7.4 | 來源授權、不可變快照與失敗可診斷；未知先查，不改原件或擴權 |
+| GS-F08 | 8.1（依完整產品5.1、6.3、6.4、7.4及正式活動） | 以正式winner完成教師＋兩組流程；3.6固定fixture不能代替E2E |
+
+原FR CSV的source／owner/task對照保留，新GS工程案例使用此表與共同SHEETS-FEASIBILITY.md補充，不增加第48條FR。

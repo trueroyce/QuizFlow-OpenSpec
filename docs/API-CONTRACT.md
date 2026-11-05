@@ -48,3 +48,13 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 寫入同活動state／mapping／submission及新member session皆按同一Activity lock序列。加入先在鎖外驗密碼，入鎖後再查phase／group／密碼版本，僅WAITING或ACTIVE可insert session並commit後核發cookie；end先commit時不得建立新身分。快照以同一DB讀取snapshot判定phase和資料scope。Cache-Control採private/no-store；跨身份快取key禁止共用。若用ETag，只雜湊該身份當下可見payload。輪詢不傳全域revision，否則他組作答會形成側漏。
 
 權限／DTO／反偽造欄位／錯誤code都要有contract tests；API路由是否存在、輸出JSON是否符合schema仍待實作後驗證。
+
+## 原生Sheets完成版操作契約（工程修訂，尚未實作）
+
+受控早期spike與最終P1 URL UI分開。擬增POST /api/activities/:id/export/sheets（teacher owner、ENDED）及GET /api/activities/:id/exports/:operationId（同owner）作原生完成版建立／查證；路由名是本組提案，不是課程要求或已部署API。外部copy/write不放在Activity DB交易鎖內。
+
+操作綁定activity、confirmedMappingVersion、snapshotId/fingerprint及最終結果版本。input不接受任意寫入spreadsheetId或A1覆寫已確認mapping；originalId/snapshotId一律不可當答案write目標。從凍結snapshot copy completedId，再核對metadata、tab identity及merge主格，僅RAW/stringValue及最小field mask寫合法目標，讀回保真後才回verified和成功連結。
+
+輸出狀態pending／verified／failed／unknown；copy/write不保證跨API原子。逾時先查已知操作及副本實際狀態再重試，unknown不假成功、不重複建立可見成功輸出，無法查證交人工。權限不足、scope不適用或撤銷明示，不能要求公開原表。新增OAuth/持續存取需當次授權；現有助理connector不能替代產品身分。完整oracle與GS-F01～08見[共同附錄](../common/SHEETS-FEASIBILITY.md)。
+
+來源指紋包含所有答案目標格原值／型別／公式；expected_write_set E由winner與凍結mapping推導，實際written_cells W必須等於E；完成版diff只允許W內實際寫入winner cells的userEnteredValue等於預期字串，其他格（含未作答目標）及格式皆與snapshot比對。runtime機器讀回通過才verified，GS-F04／08另留人工驗收證據，不把人工看表強制成每次匯出的同步gate。

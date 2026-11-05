@@ -1,6 +1,6 @@
 # 首次交付狀態｜2026-11-05 UTC
 
-- 已準備：共同基線七檔、第一版 Prompt、完整框架規格／設計／任務、FR 追溯與驗收計畫。
+- 已準備：共同基線八檔、第一版 Prompt、完整框架規格／設計／任務、FR 追溯與驗收計畫。
 - 應用程式：NOT_IMPLEMENTED。本 Repo 目前不是可啟動系統。
 - 產品／工作簿／權限／競態／人工驗收：NOT_RUN。狀態表是待執行模板。
 - OpenSpec 官方 CLI：BLOCKED，本次執行環境 PATH 未找到 `openspec`。這只說明本環境，不代表他人不能安裝或執行。
@@ -15,7 +15,7 @@
 
 文件靜態檢查可 PASS，不能因此把產品案例改成 PASS。產品表只用 NOT_RUN／PASS／FAIL／BLOCKED；有實測才填 PASS／FAIL，並附時間、commit、實際結果與去敏證據。阻擋要寫明原因。
 
-`python3 tools/validate_documents.py` 是可持續使用的文件檢查，允許合法進度；`--initial` 只驗首次全未執行快照，開發後不用它倒改已完成任務或測試狀態。
+`python3 tools/validate_documents.py` 是可持續使用的文件檢查，允許合法進度；`--initial` 只驗manifest所記本修訂全未執行快照，開發後不用它倒改已完成任務或測試狀態。
 
 ## 共同限制核定後的更新契約
 
@@ -26,3 +26,7 @@
 唯一入口是README。官方OpenSpec流程是主流程，自製腳本只做文件輔助檢查；它接受完成任務、新能力、明確選定的活動或歸檔Change。臨時流程回歸不等於官方Apply／Sync／Archive已執行。驗證報告、manifest與checksum統一位於docs/verification/。
 
 `test_document_validation.py`只在初始交接快照執行合成回歸，不是日常門檻。開發或歸檔後只跑日常validator；回歸程式顯示SKIP時沒有執行測試，也不代表PASS。
+
+## SHEETS-FEASIBILITY-r1
+
+僅文件與排程更新，35項任務未勾、93項產品／工程驗收NOT_RUN。來源唯讀檢視另記READ_ONLY_REVIEWED；產品OAuth、copy/write、完整merge／保真、真實E2E均未執行。1.5是準備，3.6是獲准後的真實spike，7.4仍P1 URL整合，8.1負責GS-F08。不變DEC-010／47FR／順位計分，EXT-01／02未關閉。

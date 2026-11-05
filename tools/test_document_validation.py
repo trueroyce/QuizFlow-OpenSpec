@@ -21,7 +21,7 @@ def initial_handoff_reason():
         rows = re.findall(r'^- \[([^\]]*)\]\s+(\d+\.\d+)\b', task_file.read_text(), re.M)
         if any(mark.strip().lower() == 'x' for mark, _ in rows):
             return 'implementation tasks have been completed'
-        if any(task_id not in manifest['initial_tasks'] for _, task_id in rows):
+        if any(task_id not in manifest.get('snapshot_tasks', manifest['initial_tasks']) for _, task_id in rows):
             return 'tasks have been added after the initial handoff'
     active = [p for p in (ROOT/'openspec/changes').iterdir() if p.is_dir() and p.name != 'archive' and (p/'proposal.md').is_file()]
     if len(active) > 1:
@@ -135,6 +135,10 @@ with tempfile.TemporaryDirectory(prefix='quizflow-workflow-regression-') as tmp:
     (new/'.openspec.yaml').write_text('schema: spec-driven\n')
     add_capability(new)
     invoke(root, 'next active change with original FR trace in archive', 0)
+    p = new/'tasks.md';saved_tasks = p.read_text()
+    p.write_text(saved_tasks+'\n- [ ] 1.2 New change cycle; 依賴：1.2。\n')
+    invoke(root, 'selected new change explicit cycle rejected after original Archive', 1)
+    p.write_text(saved_tasks)
     other = root/'openspec/changes/synthetic-other-change';shutil.copytree(new, other)
     invoke(root, 'ambiguous active changes request explicit selection', 1)
     invoke(root, 'explicit selection resolves multiple active changes', 0, '--change', 'synthetic-next-change')
@@ -152,6 +156,42 @@ with tempfile.TemporaryDirectory(prefix='quizflow-workflow-regression-') as tmp:
     invoke(root, 'broken current local link rejected', 1)
     root = fresh(home, 'missing-original-task');p=tasks(root);p.write_text(re.sub(r'^- \[ \] 1\.1 .*\n', '', p.read_text(), flags=re.M))
     invoke(root, 'original required task cannot silently disappear', 1)
+
+# Additional revision checks are independent temporary copies, not product execution.
+with tempfile.TemporaryDirectory(prefix='quizflow-sheets-document-regression-') as tmp:
+    home = Path(tmp)
+    root = fresh(home, 'missing-gs-ledger')
+    path = root/'docs/evidence/test-results.csv'
+    with path.open(newline='') as f: rows = list(csv.DictReader(f))
+    fields = list(rows[0]);rows = [r for r in rows if r['test_id'] != 'GS-F08']
+    with path.open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator='\n');writer.writeheader();writer.writerows(rows)
+    invoke(root, 'GS-F08 cannot disappear from ledger', 1)
+    root = fresh(home, 'p1-spike-dependency');p = tasks(root)
+    p.write_text(p.read_text().replace('依賴：3.6、5.1及P0可靠', '依賴：5.1及P0可靠'))
+    invoke(root, 'P1 integration cannot drop early spike dependency', 1)
+    root = fresh(home, 'spike-prepare-dependency');p = tasks(root)
+    p.write_text(p.read_text().replace('依賴：1.4、1.5、3.1、3.2、3.3', '依賴：1.4、3.1、3.2、3.3'))
+    invoke(root, 'spike cannot drop preparation dependency', 1)
+    root = fresh(home, 'missing-gs-spec')
+    p = root/'openspec/changes/build-quizflow-v1/specs/sheets-link-import/spec.md'
+    p.write_text(p.read_text().replace('GS-F08', 'TEMP-REMOVED'))
+    invoke(root, 'capability retains full product E2E evidence case', 1)
+
+with tempfile.TemporaryDirectory(prefix='quizflow-explicit-dependency-regression-') as tmp:
+    home = Path(tmp)
+    root = fresh(home, 'sheets-cycle')
+    p = tasks(root)
+    p.write_text(p.read_text().replace('依賴：1.4、1.5、3.1、3.2、3.3', '依賴：1.4、1.5、3.1、3.2、3.3、7.4'))
+    p = root/'docs/verification/BASELINE-MANIFEST.json';m = json.loads(p.read_text())
+    m['sheets_task_dependencies']['3.6'].append('7.4');p.write_text(json.dumps(m, ensure_ascii=False))
+    invoke(root, 'registered and Markdown cycle 3.6 -> 7.4 -> 3.6 rejected', 1)
+    root = fresh(home, 'new-task-self-cycle');p = tasks(root)
+    p.write_text(p.read_text() + '\n- [ ] 9.2 Synthetic task; 依賴：9.2。\n')
+    invoke(root, 'new task inline self-cycle rejected without manifest registration', 1)
+    root = fresh(home, 'new-task-unknown');p = tasks(root)
+    p.write_text(p.read_text() + '\n- [ ] 9.2 Synthetic task; 依賴：99.1。\n')
+    invoke(root, 'new task unknown explicit dependency rejected', 1)
 
 passed = sum(ok for _, ok, _ in results)
 print(f'SUMMARY: {passed}/{len(results)} regression expectations passed.')

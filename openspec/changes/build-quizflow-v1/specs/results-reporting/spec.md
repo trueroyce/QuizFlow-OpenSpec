@@ -4,6 +4,8 @@
 
 用有效提交直接呈現每題唯一勝出者與全部後續順位，將答案安全回填到已確認原題位置，並提供共同延伸目標CSV、參與摘要及不阻礙結果操作的揭曉效果。
 
+原生完成版採凍結snapshot另建副本，禁止寫original與snapshot；與.xlsx採相同確認mapping／winner語意。工程驗證GS-F03～08見common/SHEETS-FEASIBILITY.md；URL UI仍P1，早期spike不冒充完整產品。
+
 ## ADDED Requirements
 
 ### Requirement: FR-M07-01 每題一名勝出組別（最快有效提交），其餘組別保留順位。

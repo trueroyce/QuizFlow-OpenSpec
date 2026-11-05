@@ -33,7 +33,7 @@
 
 ## 先做哪一件
 
-先讀tasks第1組，確認共同限制、工具版本與未決外部風險。實作獲准後，優先做單題工作簿解析／校正／回填的可驗證小切片，並與身分／交易基礎平行；不要先做動畫。技術堆疊仍是design中的提案，不能照搬投票器範例的記憶體儲存或重啟歸零。
+先讀tasks第1組，確認共同限制、工具版本與未決外部風險。實作獲准後，先以1.5整理[Sheets可行性契約](common/SHEETS-FEASIBILITY.md)，獲准後做3.6真實來源→完整snapshot→動態映射→獨立completed副本→讀回的最小spike，與身分／交易基礎平行。保留.xlsx fallback，P1 URL UI仍在7.4，spike不等於完整產品GS-F08；不要先做動畫。技術堆疊仍是design中的提案，不能照搬投票器範例的記憶體儲存或重啟歸零。
 
 ## 檢查怎麼跑
 
@@ -43,7 +43,7 @@
 python3 tools/validate_documents.py
 ```
 
-日常只需以上文件、追溯與證據欄位檢查，不是產品測試。首次快照可加`--initial`；雙組比較用`--peer ../另一個Repo`；多個Change時用`--change 實際名稱`。已歸檔Change也可指定完整歸檔名稱。
+日常只需以上文件、追溯與證據欄位檢查，不是產品測試。本修訂尚未實作快照可加`--initial`；雙組比較用`--peer ../另一個Repo`；多個Change時用`--change 實際名稱`。已歸檔Change也可指定完整歸檔名稱。
 
 `python3 tools/test_document_validation.py`僅供初始交接時回歸檢查器，使用當時快照建立臨時複本，不是日常必過門檻。Apply、Archive、測試結果或核定狀態已有進度時會顯示SKIP，表示未執行而非通過；不要倒改進度。若日後要重驗初始交接，在獨立worktree取出當時Git commit再跑。
 
@@ -56,4 +56,8 @@ python3 tools/validate_documents.py
 - [雙組一致性](docs/PARITY.md)、[Demo與課程交付](docs/DELIVERY-PLAN.md)、[來源](common/SOURCE-INDEX.md)。
 - [本次檢查](docs/verification/VALIDATION.md)、[整理及路徑遷移](docs/history/CHANGELOG.md)。
 
-共同七檔保持兩Repo相同；47 FR、10 DEC、共同P1不能單組刪減。課堂期限原文2026-11-30 00:00（當日開始），時區與提交入口、.xlsx中介及完成版副本認定仍待確認。
+共同八檔保持兩Repo相同；47 FR、10 DEC、共同P1不能單組刪減。課堂期限原文2026-11-30 00:00（當日開始），時區與提交入口、.xlsx中介及完成版副本認定仍待確認。
+
+文件修訂：SHEETS-FEASIBILITY-r1。新增1.5／3.6後本次待辦35項、證據表93項；原33任務ID、47 FR與10 DEC保留。所有GS測試NOT_RUN，新增OAuth或持續憑證須當次授權，不能因文件寫了就自行設定。
+
+檢查器會檢查原始／選定Change每個task明列的ID依賴與manifest登記邊之未知ID及循環；章節中未結構化的自然語言前置仍需人工確認。
