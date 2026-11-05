@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -65,4 +68,45 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
     assert.equal(JSON.parse(await readFile(join(dir, 'config.json'), 'utf8')).dbPassword, config.dbPassword);
   } finally { await database.stop(); }
   console.log('Synthetic test database preserved under temporary directory; no classroom data used.');
+});
+
+test('Ctrl+C shuts down the dev process group without dumping connection details', { timeout: 45000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'qf-dev-stop-'));
+  const apiPort = await freePort();
+  const dbPort = await freePort();
+  const child = spawn(process.execPath, ['--import', 'tsx', 'tools/dev.ts'], {
+    cwd: new URL('../', import.meta.url), detached: true,
+    env: { ...process.env, QF_DATA_DIR: dir, QF_DB_PORT: String(dbPort), QF_API_PORT: String(apiPort) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  child.stdout.on('data', chunk => { output += String(chunk); });
+  child.stderr.on('data', chunk => { output += String(chunk); });
+  const exited = once(child, 'exit');
+  try {
+    let ready = false;
+    for (let attempt = 0; attempt < 150; attempt++) {
+      if (child.exitCode !== null) break;
+      try { const response = await fetch(`http://127.0.0.1:${apiPort}/api/health`); if (response.ok && output.includes('environment ready:')) { ready = true; break; } } catch { /* wait for owned test service */ }
+      await delay(100);
+    }
+    assert.ok(ready, 'owned test environment becomes ready');
+    process.kill(-child.pid!, 'SIGINT');
+    const deadline = new AbortController();
+    let result: unknown[];
+    try { result = await Promise.race([exited, delay(10000, undefined, { signal: deadline.signal }).then(() => { throw new Error('shutdown timeout'); })]); }
+    finally { deadline.abort(); }
+    // exit-hook reports the standard shell interrupt status 130 after SIGINT.
+    assert.ok(result[0] === 0 || result[0] === 130);
+    const local = JSON.parse(await readFile(join(dir, 'config.json'), 'utf8'));
+    assert.ok(!output.includes(local.dbPassword));
+    assert.ok(!output.includes('Unhandled'));
+    assert.ok(!output.includes('secretKey'));
+    await assert.rejects(fetch(`http://127.0.0.1:${apiPort}/api/health`));
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) {
+      try { process.kill(-child.pid!, 'SIGTERM'); } catch { /* owned child already exited */ }
+      await exited;
+    }
+  }
 });
