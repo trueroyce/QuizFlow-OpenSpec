@@ -1,7 +1,7 @@
 # 目前交付狀態｜2026-11-06 Asia/Taipei
 
 - 已準備：共同基線八檔、第一版 Prompt、完整框架規格／設計／任務、FR 追溯與驗收計畫。
-- 應用程式：task 1.4 本機環境可啟動；業務功能 NOT_IMPLEMENTED。環境證據見 [ENVIRONMENT-1.4](verification/ENVIRONMENT-1.4.md)。
+- 應用程式：task 1.4 已完成（1/35任務），本機環境可啟動；業務功能 NOT_IMPLEMENTED。環境證據見 [ENVIRONMENT-1.4](verification/ENVIRONMENT-1.4.md)。
 - 產品／工作簿／權限／競態／人工驗收：NOT_RUN。狀態表是待執行模板。
 - OpenSpec 官方 CLI：1.16.0 已安裝，status與strict validate成功；已補Codex整合。尚未Sync／Archive。
 - 跨組交付：Spec Kit 的三圖、PNG與Diagram First由另一Repo處理；不把Spec Kit工具步驟硬套成本組Apply門檻。
