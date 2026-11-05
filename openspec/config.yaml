@@ -8,7 +8,8 @@ context: |
   Protect teacher actions and hide other groups' answers, progress, and rank before ENDED.
   Parse workbook layouts dynamically; confirm and freeze mapping; preserve the original.
   Sheets/xlsx compliance, original-copy interpretation, deadline timezone and form remain unresolved.
-  This package contains planning documents only; do not implement, create repositories, or claim tests passed.
+  This package currently contains planning documents only. Do not implement until an explicit implementation instruction is received and required review gates are satisfied.
+  Repository creation, publication, and other external actions require their own applicable authorization. Claim tests passed only when actual execution evidence supports it.
 rules:
   proposal:
     - Keep all new capability paths aligned with the spec folders.
