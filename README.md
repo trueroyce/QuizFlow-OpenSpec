@@ -1,5 +1,7 @@
 # QuizFlow｜OpenSpec
 
+兩組共同查看：[功能對照與證據](docs/FEATURE-COMPARISON.md)、[變更時如何一併更新](docs/FEATURE-COMPARISON-GUIDE.md)。對照表由既有追溯／ledger 產生並版控，不手改第二份狀態。
+
 教師匯入Guided Notes，學生分組簡答搶答，結束後回填最快有效答案。共同需求為CURRENT-FRD v1.3；本Repo目前只有規格，尚無可執行產品，產品測試全部NOT_RUN。完整操作手冊由PM提供。
 
 ## 依課堂流程開始
