@@ -38,7 +38,7 @@
 - OpenSpec 小組提案使用 TypeScript／Fastify／PostgreSQL／ExcelJS，與 Spec Kit 技術方案可不同，業務契約相同。
 - 教師與學生須使用隔離瀏覽器工作階段；允許本機展示，不以可公開部署作課堂必做前提。
 - 工作簿含使用者資料，僅在活動必要範圍處理；不分享組別密碼、金鑰、原始學生資料或機密測試紀錄至 repo／影片。
-- 共同限制值、外部 Sheets 認定與截止時區需記錄；詳見根目錄 docs 與 quality，不得因工具不同默默分叉。
+- 共同限制值、外部 Sheets 認定與截止時區需記錄；詳見根目錄 common/ 與 docs/，不得因工具不同默默分叉。
 
 ## Success Criteria
 

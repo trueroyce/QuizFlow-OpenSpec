@@ -1,3 +1,15 @@
+# 文件整理與歷史
+
+本次整理以OpenSpec遠端commit `79563b5bb2115c6ecec140d6b7910f2ac777f470` 為起點。獨立staging不更改遠端；正式採用時以一般新commit提交，不force push、不改寫既有Git歷史。
+
+## 精簡原則
+
+保留原生Change、47 FR、10 DEC、48個Requirement、56個Scenario、33項初始任務與85筆驗收規劃；刪除僅導向的相容檔與重複渲染，不刪規範。common/七檔逐位元不變。保留prompts/根入口，因共同BASELINE固定引用此路徑，不用symlink。
+
+[全部舊路徑對照](FILE-MOVES.csv)記錄移動／合併目的。舊規格與報表仍可從來源commit及Git歷史追溯；import/是原始規格包歷史，不當成現行檢查。
+
+## 先前基線整合紀錄
+
 # 2026-11-05 共同基線整合紀錄
 
 ## 整合結果
@@ -29,3 +41,23 @@ EXT-01／02（課程接受 .xlsx 中介與完成版副本）、EXT-03（截止�
 - 共同限制validator改為PROPOSED／APPROVED的合法狀態檢查；APPROVED須雙組代表、含時區核定時間與證據連結。只有`--initial`強制仍為草案。以臨時合成資料驗證合法轉移與缺證據拒絕，未生成實際核准。Spec Kit協作表改為Repo已建立、PR/review證據待補。
 
 - T004的plan對照正規式允許`[ ]`、`[x]`、`[X]`；只有`--initial`要求全部未勾。檢查兩份validator無其他固定未勾正規式，並以臨時複本測T004大小寫勾選及兩組全部任務勾選，預設皆通過、初始模式皆拒絕。
+
+
+## 原始校核紀錄
+
+# 文件校核修訂
+
+## OS-draft-1.1｜2026-11-04
+
+共同需求仍是CURRENT-FRD v1.3含§15–16；47 FR、DEC-001～010與P1範圍沒有更動。此版本只修正規劃文件，不是產品release或正式Git tag。
+
+1. **跨組登入限流提案一致化**：兩包統一每（輸入活動碼、目標組別、伺服器辨識來源）rolling60秒內10次失敗，門檻後退避60秒；清楚列出第10次／後續、Retry-After及不延長封鎖語意。仍待兩組實際成員核定，不能寫成老師規定或已核准DEC。
+2. **加入與結束競態明確化**：密碼hash在活動鎖外驗證；取得與end相同Activity鎖後重查phase／group／密碼版本，再原子建立session並commit後核發cookie。加入先成立可作既有成員讀ENDED結果；結束先成立則無新身分。
+3. **驗收補強**：FR-M01-07新增兩個QF-S04 scenario；H18與tasks2.3補入join/end兩種barrier順序。仍使用原85個驗收ID，不把子案例增加當作產品測試已執行。
+4. **重驗文件**：56個Scenario、47條追溯、33個未勾選實作待辦、85個NOT_RUN證據列；最後結果見quality/DOCUMENT-VALIDATION.md及JSON。
+
+沒有執行產品程式、OpenSpec CLI、真資料庫或瀏覽器測試，沒有建立GitHub或提交課程表單。EXT-01／02／03仍開啟。
+
+## 獨立審查後修正
+
+初始交接回歸程式不再列為日常門檻；有Apply／Archive等進度時清楚SKIP。日常仍跑validate_documents.py。proposal的Impact僅將舊quality路徑改為common/與docs/，未更動需求。Starter Prompt改成按階段選審查段或已獲准實作段，不整份混貼。

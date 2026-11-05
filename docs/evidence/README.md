@@ -11,4 +11,4 @@
 - 公開前：去除真密碼、session、key、學生個資與未授權來源內容；用合成資料。
 - QF-DEL03是雙實作共同交付中Spec Kit的Diagram First檢查，由對應小組提供證據，不能讓OpenSpec包冒稱其已通過。
 
-文件靜態檢查放quality/DOCUMENT-VALIDATION.md；它不替代任何產品測試列。
+文件靜態檢查放docs/verification/VALIDATION.md；它不替代任何產品測試列。

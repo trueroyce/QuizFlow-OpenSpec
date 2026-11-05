@@ -3,8 +3,8 @@
 - 已準備：共同基線七檔、第一版 Prompt、完整框架規格／設計／任務、FR 追溯與驗收計畫。
 - 應用程式：NOT_IMPLEMENTED。本 Repo 目前不是可啟動系統。
 - 產品／工作簿／權限／競態／人工驗收：NOT_RUN。狀態表是待執行模板。
-- OpenSpec／Spec Kit 官方 CLI：BLOCKED，本次執行環境 PATH 未找到 `openspec`／`specify`。這只說明本環境，不代表他人不能安裝或執行。
-- Spec Kit 圖：三份 `.puml` 已有；本次 PATH 未找到 PlantUML CLI，PNG 與人工看圖未完成，plan 保持 provisional。
+- OpenSpec 官方 CLI：BLOCKED，本次執行環境 PATH 未找到 `openspec`。這只說明本環境，不代表他人不能安裝或執行。
+- 跨組交付：Spec Kit 的三圖、PNG與Diagram First由另一Repo處理；不把Spec Kit工具步驟硬套成本組Apply門檻。
 - 圖碼一致性：NOT_RUN，目前無產品程式。
 - 課程規範與期限問題：EXT-01／02／03 仍 OPEN。
 - 共同限制：PROPOSED，待兩組核定。
@@ -20,3 +20,9 @@
 ## 共同限制核定後的更新契約
 
 日常文件檢查接受上方「共同限制」為 PROPOSED 或 APPROVED。正式核定後同時更新兩 Repo 的共同檔案與manifest，將common/SHARED-LIMITS.md明示APPROVED；其核定紀錄五欄須含版本、兩組代表、含時區ISO 8601時間、證據Markdown連結（HTTPS或相對於common/的既存檔案）。未有真正核定不得改APPROVED。文件腳本僅確認狀態與證據欄位，人工仍須核實來源與核准真實性。初始草案字串要求只在`--initial`生效。
+
+## 文件路徑與流程
+
+唯一入口是README。官方OpenSpec流程是主流程，自製腳本只做文件輔助檢查；它接受完成任務、新能力、明確選定的活動或歸檔Change。臨時流程回歸不等於官方Apply／Sync／Archive已執行。驗證報告、manifest與checksum統一位於docs/verification/。
+
+`test_document_validation.py`只在初始交接快照執行合成回歸，不是日常門檻。開發或歸檔後只跑日常validator；回歸程式顯示SKIP時沒有執行測試，也不代表PASS。

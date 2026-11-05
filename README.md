@@ -1,78 +1,59 @@
 # QuizFlow｜OpenSpec
 
-**第一版 Repo 資料：QF-STARTER-2026-11-05-v1｜CURRENT-FRD v1.3｜2026-11-05 UTC**
+教師匯入Guided Notes，學生分組簡答搶答，結束後回填最快有效答案。共同需求為CURRENT-FRD v1.3；本Repo目前只有規格，尚無可執行產品，產品測試全部NOT_RUN。完整操作手冊由PM提供。
 
-教師匯入 Guided Notes，學生分組簡答搶答，結束後回填最快有效答案。此 Repo 目前提供規格與開發交接，尚未包含可執行產品，所有產品驗收維持 NOT_RUN。
+## 依課堂流程開始
 
-## 從這裡開始
+| 步驟 | 打開／做什麼 | 完成條件 |
+|---|---|---|
+| 1. 讀需求 | [共同基線](common/BASELINE.md)、[FRD](common/CURRENT-FRD.md)、[決策](common/DECISIONS.md) | 知道47條FR、P0/P1與既定DEC；未決問題見common/OPEN-GAPS.md |
+| 2. 審查Change | [changes目錄](openspec/changes/)中目前的build-quizflow-v1 | 看proposal（為何做）、capability specs（怎樣算合格）、design（如何做）、tasks（下一步） |
+| 3. Apply | 收到明確實作指示後，從tasks選一個相依已滿足的任務，連測試一起做 | 真正完成才勾，不因文件產生就勾選 |
+| 4. Verify | [驗收方法](docs/ACCEPTANCE.md)、[追溯矩陣](docs/traceability.csv)、[結果表](docs/evidence/test-results.csv) | 實測、人工驗收與證據，不能只聽AI說成功 |
+| 5. Sync／Archive | 依實際安裝的OpenSpec流程更新[主規格](openspec/specs/)並封存Change | 實作與驗收完成後才做；不是Git push，也不是課程提交 |
 
-完整操作手冊由 PM 提供；本 Repo 不另附手冊或課堂 PDF。
+第一輪沿用現有Change，不重新Propose另一份。後續新功能才建立新的Change。若build-quizflow-v1已歸檔，從changes/archive查歷史，不把它重新當成待實作。
 
-1. [共同基線與來源](common/BASELINE.md) → [完整 FRD](common/CURRENT-FRD.md) → [現行驗收](common/ACCEPTANCE.md)。
-2. [已確認決策](common/DECISIONS.md)、[未解事項](common/OPEN-GAPS.md)、[共同限制提案](common/SHARED-LIMITS.md)。
-3. [完整第一版 Prompt](prompts/STARTER-PROMPT.md)：可直接交給開發代理，先審規格再等實作指示。
-4. [本組協作規則](AGENTS.md)、下方工具文件索引。
-5. [目前狀態](docs/STATUS.md)、[整合差異](docs/BASELINE-MIGRATION.md)、[本次驗證](VALIDATION.md)。
+**可貼給代理的指示只有一個入口：[STARTER-PROMPT](prompts/STARTER-PROMPT.md)**。前半為規格審查，後半明確標為獲准後的實作階段。協作約束見[AGENTS.md](AGENTS.md)。
 
-`common/` 是兩組相同的七檔共同快照；舊 baseline 路徑只是導向頁。兩組不另建第三個共同 Repo。`BASELINE-MANIFEST.json` 和 `SHA256SUMS.txt` 可查核檔案，版號不是 Git tag。
+## 規格在哪裡
 
-## 文件檢查
+標準位置為 `openspec/changes/<change>/proposal.md`、`design.md`、`tasks.md`、`specs/<capability>/spec.md`。目前八個能力對應如下，不是八套專案：
 
-以 Python 3 執行 `python3 tools/validate_documents.py`；首次快照另加 `--initial`。不需啟動資料庫，也不會連外或改檔。要比較另一組，使用 `--peer ../另一個repo目錄`。這只檢查文件、追溯、狀態及共同檔案，不能取代框架 CLI、PNG 看圖或產品測試。
+| 能力 | 需求 |
+|---|---|
+| activity-identity | M01 活動、身分與組別 |
+| guided-notes | M02 匯入、映射與回填 |
+| answer-racing | M03 有效提交與公平順位 |
+| activity-sync | M04 同步與重連 |
+| teacher-console | M05 教師操作 |
+| student-experience | M06 學生體驗 |
+| results-reporting | M07 結果與報表 |
+| sheets-link-import | 共同P1 URL匯入補充，不新增FR編號 |
 
-課堂截止原文為 **2026-11-30 00:00（當日開始）**；時區、提交入口與 .xlsx／原件副本的課程認定仍待確認。
+## 先做哪一件
 
----
+先讀tasks第1組，確認共同限制、工具版本與未決外部風險。實作獲准後，優先做單題工作簿解析／校正／回填的可驗證小切片，並與身分／交易基礎平行；不要先做動畫。技術堆疊仍是design中的提案，不能照搬投票器範例的記憶體儲存或重啟歸零。
 
-## 本組規格與開發導覽
+## 檢查怎麼跑
 
-**版本：OS-draft-1.1 · 2026-11-04 · 文件草案，尚未實作。**
-
-這是 OpenSpec 小組的獨立實作藍圖，不是可執行產品、也不是測試通過報告。與 Spec Kit 小組共用 **CURRENT-FRD v1.3（含 §15–16）、47 條 FR、DEC-001～010、同一 P0／P1 目標**；技術設計與程式碼可不同，使用者可見行為必須一致。
-
-## 先讀這四份
-
-1. [proposal.md](openspec/changes/build-quizflow-v1/proposal.md)：做什麼、為什麼、功能邊界。
-2. [spec.md 功能索引](spec.md)：8 個 capability、47 條既有 FR 和 Google Sheets URL 共同 P1 補充。
-3. [design.md](openspec/changes/build-quizflow-v1/design.md)：獨立技術選擇、交易順位、權限、動態映射。
-4. [tasks.md](openspec/changes/build-quizflow-v1/tasks.md)：有依賴、驗證方式與文件證據的待辦；全部未勾選。
-
-課堂所稱 **proposal／spec／design／tasks** 分別對應以上檔案。`spec.md` 是導覽，完整規格在 `openspec/changes/build-quizflow-v1/specs/<capability>/spec.md`，並非缺少 spec。新功能尚未實作，因此不將 delta spec 假裝成已完成的 `openspec/specs/` 基線，不執行 archive。
-
-## 開發前最重要的五件事
-
-- **最快有效提交 ≠ 正確答案**。不做 AI 判分、答對率、積分或重開活動。
-- 不固定答案格位置。每次解析建立「穩定題目 ID → 工作表＋可寫入主格」映射，人工確認後凍結。
-- 伺服器對提交與結束產生唯一序列；同組同題只有一筆有效提交，第一名後其他組仍可答。
-- WAITING／ACTIVE 的學生資料不得含他組答案、進度、順位，連原始 API 回應與同步版本號也要檢查。
-- `.xlsx` 中介和完成版副本是否符合課程 Google Sheets 要求，**EXT-01／EXT-02 未解決**。可以平行開發，不能宣稱已獲助教接受。
-
-## 範圍與交付
-
-P0：教師／學生權限、建組、單題動態匯入與校正、全題開放、首次有效提交、後續順位、同步／重連、賽中保密、結束結果、原工作簿完成版。
-
-共同 P1 目標：題組完整提交、CSV、勝出／參與摘要、可略過揭曉效果、Google Sheets URL 匯入。P1 排在 P0 之後，不代表任何小組可以自行刪除；若需縮減，兩組共同記錄變更。
-
-- [共同限制提案](docs/SHARED-LIMITS.md)：有具體值，仍待兩組實際成員確認，不是教師規定。
-- [47 FR 追溯矩陣](quality/TRACEABILITY.md)／[CSV](quality/traceability.csv)。
-- [驗收計畫](quality/ACCEPTANCE.md)／[高風險可重現案例](quality/HIGH-RISK-TESTS.md)。
-- [空白測試結果表](evidence/test-results.csv)：所有產品案例均為「未執行」。
-- [時程與評分證據](docs/DELIVERY-PLAN.md)／[跨組功能一致性](quality/PARITY.md)。
-- [文件靜態檢查報告](quality/DOCUMENT-VALIDATION.md)：僅驗證文件覆蓋、格式與交叉引用。
-- [本次校核修訂](docs/REVIEW-CHANGES.md)：限流提案一致化與join/end競態補強。
-- [需求來源](common/CURRENT-FRD.md)／[來源清單](docs/SOURCES.md)。歷史測試草案保留在來源檔，不凌駕現行 QF 案例。
-
-## OpenSpec 操作建議（尚未執行）
-
-文件採官方 spec-driven change 結構；使用團隊核定的 OpenSpec 版本後再記錄工具版本及輸出：
+在Repo根目錄執行（Windows若只有`python`，可用它取代`python3`）：
 
 ```sh
-openspec status --change build-quizflow-v1
-openspec validate build-quizflow-v1 --strict --no-interactive
+python3 tools/validate_documents.py
 ```
 
-本包未安裝或執行 OpenSpec CLI。實作需另獲工作指示。待實作、測試、人工審查及跨組核對完成後，才考慮 archive 與正式基線標記。不要把「文件存在」當成「產品已通過」。
+日常只需以上文件、追溯與證據欄位檢查，不是產品測試。首次快照可加`--initial`；雙組比較用`--peer ../另一個Repo`；多個Change時用`--change 實際名稱`。已歸檔Change也可指定完整歸檔名稱。
 
-## 最終期限
+`python3 tools/test_document_validation.py`僅供初始交接時回歸檢查器，使用當時快照建立臨時複本，不是日常必過門檻。Apply、Archive、測試結果或核定狀態已有進度時會顯示SKIP，表示未執行而非通過；不要倒改進度。若日後要重驗初始交接，在獨立worktree取出當時Git commit再跑。
 
-課堂原文：**2026-11-30 00:00**，即當日開始，不能理解成 11/30 晚間。課程時區與提交表單入口仍待確認。內部目標 11/28 完成可交付內容，11/29 按核實時區提交；Google 表單成功送出才算完成繳交。
+官方工具命令與Codex聊天Skill不同。先用本機`openspec --version`、`openspec --help`與實際生成的`.agents/skills`確認支援，再執行status／validate與Apply／Verify等流程。本文未宣稱已執行官方CLI。
+
+## 需要時再查
+
+- [目前狀態](docs/STATUS.md)、[外部未解問題](common/OPEN-GAPS.md)、[共同限制](common/SHARED-LIMITS.md)。
+- [API契約](docs/API-CONTRACT.md)、[官方與變體fixtures](docs/FIXTURES.md)、[高風險測試](docs/HIGH-RISK-TESTS.md)。
+- [雙組一致性](docs/PARITY.md)、[Demo與課程交付](docs/DELIVERY-PLAN.md)、[來源](common/SOURCE-INDEX.md)。
+- [本次檢查](docs/verification/VALIDATION.md)、[整理及路徑遷移](docs/history/CHANGELOG.md)。
+
+共同七檔保持兩Repo相同；47 FR、10 DEC、共同P1不能單組刪減。課堂期限原文2026-11-30 00:00（當日開始），時區與提交入口、.xlsx中介及完成版副本認定仍待確認。

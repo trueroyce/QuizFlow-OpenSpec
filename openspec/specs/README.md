@@ -1,3 +1,5 @@
-# Main specs 尚未建立
+# OpenSpec 主規格
 
-本專案為 greenfield 規劃。完整新需求目前位於 `../changes/build-quizflow-v1/specs/` 的 ADDED Requirements。此目錄不宣稱有已完成或已驗收能力；待實作、驗證、共同審查完成，才按 OpenSpec 流程同步／歸檔。
+此目錄用來保存已完成變更經 Sync 合併的 capability 規格。尚在進行的規格位於 [changes](../changes/)；已封存的工作在 changes/archive/。
+
+檔案存在不表示產品測試通過；依實際Git歷史、驗收證據與Change狀態判斷。不要為整理目錄而提前Sync或Archive。

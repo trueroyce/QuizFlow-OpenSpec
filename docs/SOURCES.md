@@ -1,6 +1,6 @@
 # 來源、權威順序與工具格式
 
-核對日期：2026-11-04。來源快照與hash見 [manifest](../baseline/manifest.json)。本包版本是候選文件版本，沒有正式Git tag。
+核對日期：2026-11-04。來源快照與hash見 [manifest](verification/BASELINE-MANIFEST.json)。本包版本是候選文件版本，沒有正式Git tag。
 
 ## 產品與課堂來源
 
@@ -9,7 +9,7 @@
 3. [需求審查與驗收](https://app.notion.com/p/40ea2834bd4e81778566e2ec4a4600fb)：以最新47 FR逐條QF表及QF-S/QF-DEL為現行oracle；來源內早期「待核准」文字屬歷史，不能重開已確認DEC。
 4. [決策與變更紀錄](https://app.notion.com/p/40ea2834bd4e8199aeb4cba5df81c1f3)：DEC-001～010保留。設計OS-D編號不是新增使用者核准。
 5. [OPEN-GAPS](https://app.notion.com/p/40ea2834bd4e8189ad22dcf213c38ed4)：EXT-01/02/03、ENG及交付項仍以實際證據關閉。
-6. 官方兩Sheets範本連結在 [FIXTURES](../quality/FIXTURES.md)，目前本包沒有範本解析／回填實測。
+6. 官方兩Sheets範本連結在 [FIXTURES](FIXTURES.md)，目前本包沒有範本解析／回填實測。
 
 ## OpenSpec官方主要文件
 

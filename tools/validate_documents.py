@@ -1,118 +1,197 @@
 #!/usr/bin/env python3
-"""Read-only QuizFlow document checks, not product or official framework validation.
-Default permits real work progress. --initial is only for first snapshot QA.
+"""Read-only QuizFlow document checks. This is not OpenSpec CLI or product testing.
+Default accepts work progress, added capabilities, and archived changes.
 """
 from pathlib import Path
-import argparse, csv, hashlib, json, re, sys
 from datetime import datetime
 from urllib.parse import urlparse
-p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--initial',action='store_true',help='Require the initial all-unchecked, all-NOT_RUN snapshot; do not use after implementation begins.')
-p.add_argument('--peer',type=Path,help='Other QuizFlow repo root for byte-identical common snapshot checks.')
-a=p.parse_args(); root=Path(__file__).resolve().parents[1]; checks=[]
-def check(name,ok,detail=''):
- checks.append(ok);print(('PASS' if ok else 'FAIL')+': '+name+(' | '+detail if detail else ''))
-def text(rel):return (root/rel).read_text(encoding='utf-8')
-frd=text('common/CURRENT-FRD.md'); acceptance=text('common/ACCEPTANCE.md')
-frlines=re.findall(r'^- (FR-M\d{2}-\d{2}.*?)$',frd,re.M)
-frids=re.findall(r'^- (FR-M\d{2}-\d{2})',frd,re.M)
-qf=set(re.findall(r'QF-(?:M\d{2}-\d{2}|S\d{2}|DEL\d{2})',acceptance))
-check('47 unique v1.3 FR declarations',len(frlines)==47 and len(set(frids))==47)
-check('62 shared acceptance IDs: 47 FR plus 15 supplementary',len(qf)==62 and {'QF-'+x[3:] for x in frids}<=qf)
-decs=set(re.findall(r'\| (DEC-\d{3}) \|',text('common/DECISIONS.md')))
-check('10 confirmed decisions',decs=={f'DEC-{n:03}' for n in range(1,11)})
-manifest=json.loads(text('BASELINE-MANIFEST.json'))
-files=manifest['common_files']
-check('seven baseline file hashes match manifest',len(files)==7 and all((root/k).is_file() and hashlib.sha256((root/k).read_bytes()).hexdigest()==v for k,v in files.items()))
-check('baseline version appears in starter prompt',manifest['baseline'] in text('prompts/STARTER-PROMPT.md'))
-if a.peer:
- peer=a.peer.resolve()
- check('other repo common snapshot is byte-identical',peer.is_dir() and set(p.name for p in (peer/'common').glob('*.md'))==set(Path(k).name for k in files) and all((peer/k).is_file() and (root/k).read_bytes()==(peer/k).read_bytes() for k in files))
-osrepo=(root/'openspec').exists()
-if osrepo:
- trace=list(csv.DictReader((root/'quality/traceability.csv').open(encoding='utf-8')))
- tasks=text('openspec/changes/build-quizflow-v1/tasks.md'); taskids=re.findall(r'^- \[[ xX]\] (\d+\.\d+)\b',tasks,re.M)
- rows=list(csv.DictReader((root/'evidence/test-results.csv').open(encoding='utf-8')))
- check('47 unique trace rows match baseline',len(trace)==47 and {x['FR'] for x in trace}==set(frids))
- check('trace tasks and acceptance cases exist',all(x['task'] in taskids and x['acceptance_test'] in qf for x in trace))
- check('trace sources include stories',all('US-' in x['source'] for x in trace))
- specs=list((root/'openspec/changes/build-quizflow-v1/specs').glob('*/spec.md'))
- check('eight capability documents exist',len(specs)==8)
- check('each FR appears in its capability spec',all((root/x['spec_file']).is_file() and x['FR'] in text(x['spec_file']) for x in trace))
- check('OpenSpec requirements have scenario headings',all('## ADDED Requirements' in x.read_text() and '#### Scenario:' in x.read_text() for x in specs))
- check('47 requirement texts preserved semantically',len(req:=json.loads(text('quality/requirements.json')))==47 and all(any(line.startswith(x['id']) and line.split('：',1)[1]==x['text'] for line in frlines) for x in req))
- check('OpenSpec implementation gate permits later explicit instruction','until an explicit implementation instruction is received' in text('openspec/config.yaml') and 'do not implement, create repositories' not in text('openspec/config.yaml'))
- expected_rows=85
-else:
- trace=json.loads(text('docs/traceability.json'))['items']
- tasks=text('specs/001-quizflow/tasks.md');taskids=re.findall(r'^- \[[ xX]\] (T\d{3})\b',tasks,re.M)
- rows=list(csv.DictReader((root/'docs/evidence/results.csv').open(encoding='utf-8')))
- check('47 exact FR declarations preserved in Spec Kit spec',re.findall(r'^- (FR-M\d{2}-\d{2}.*?)$',text('specs/001-quizflow/spec.md'),re.M)==frlines)
- check('47 unique trace rows match baseline',len(trace)==47 and {x['fr'] for x in trace}==set(frids))
- check('trace tasks, test tasks and acceptance cases exist',all(x['task'] in taskids and x['test_task'] in taskids and x['test'] in qf for x in trace))
- check('trace sources include stories',all('US-' in x['source_story'] for x in trace))
- check('original 75 task IDs retained and all task IDs unique',{f'T{n:03}' for n in range(1,76)}<=set(taskids) and len(set(taskids))==len(taskids))
- if a.initial:
-  check('initial snapshot: exactly 75 tasks',len(taskids)==75)
- const=text('.specify/memory/constitution.md')
- check('Diagram First appendix names QuizFlow and stages','原則 VII：QuizFlow' in const and 'XX' not in const and all(x in const for x in ['Specification Phase','Artifact Generation','Planning Phase','Implementation Phase']))
- check('seven subfeature specs exist',all((root/f'specs/001-quizflow/subfeatures/SF{n:02}.md').is_file() for n in range(1,8)))
- for n in ['component','class','sequence']:
-  path=root/f'diagrams/{n}.puml'; t=path.read_text() if path.exists() else ''
-  check(n+' PlantUML source delimiters',t.count('@startuml')==1 and t.count('@enduml')==1,'not syntax compilation or PNG inspection')
- status_docs=[text('docs/manual-acceptance.md'),text('docs/diagram-code-review.md')]+[text(f'specs/001-quizflow/subfeatures/SF{n:02}.md') for n in range(1,8)]
- check('acceptance docs use the four ledger statuses',all('NOT_IMPLEMENTED' not in d and 'NOT_RUN' in d and 'BLOCKED' in d for d in status_docs))
- check('plan aligns T003 inventory and T004 lockfiles','T003盤點並提案Python/JS/DB版本' in text('specs/001-quizflow/plan.md') and 'T004在G2核准後依實際安裝版本產生lockfiles' in text('specs/001-quizflow/plan.md') and bool(re.search(r'^- \[[ xX]\] T004 .*lockfiles',tasks,re.M)))
- expected_rows=82
-ids=[x['test_id'] for x in rows]
-check('planned ledger IDs are unique and retain required coverage',len(ids)>=expected_rows and len(set(ids))==len(ids) and qf<=set(ids))
-check('ledger uses valid status values',all(x['status'] in {'NOT_RUN','PASS','FAIL','BLOCKED'} for x in rows))
-invalid=[]
-for x in rows:
- if x['status'] in {'PASS','FAIL'}:
-  keys=['repo_commit','actual']+(['executed_at_timezone','executor','evidence_link'] if osrepo else ['executed_at','runner','artifact_paths'])
-  if not all(x[k].strip() for k in keys): invalid.append(x['test_id'])
- if x['status']=='BLOCKED' and not (x.get('issue','').strip() or x.get('actual','').strip()): invalid.append(x['test_id'])
-check('executed or blocked cases have required evidence fields',not invalid,','.join(invalid))
-if a.initial:
- check('initial snapshot: all product cases NOT_RUN',all(x['status']=='NOT_RUN' for x in rows))
- check('initial snapshot: implementation tasks unchecked',not re.search(r'^- \[[xX]\]',tasks,re.M))
-# Historical reports may refer to their original locations; do not treat them as live links.
-broken=[];count=0
-for path in root.rglob('*.md'):
- if 'import-history' in path.parts:continue
- for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)',path.read_text(encoding='utf-8')):
-  if re.match(r'^(?:https?://|mailto:|#)',target):continue
-  target=target.split('#')[0]
-  if target:
-   count+=1
-   if not (path.parent/target).exists():broken.append((str(path.relative_to(root)),target))
-check('live local Markdown links resolve',not broken,json.dumps(broken,ensure_ascii=False) if broken else f'{count} links checked')
-# Shared limits may advance after real joint approval; do not freeze draft wording.
-limits=text('common/SHARED-LIMITS.md')
-match=re.search(r'^- 共同限制：(PROPOSED|APPROVED)(?:[，。\s]|$)',text('docs/STATUS.md'),re.M)
-limits_status=match.group(1) if match else None
-check('shared limits use a supported status',limits_status in {'PROPOSED','APPROVED'})
-def has_approval_record():
- if 'APPROVED' not in limits:return False
- for line in limits.splitlines():
-  if not line.startswith('|'):continue
-  cells=[c.strip() for c in line.strip('|').split('|')]
-  if len(cells)!=5 or any(not c for c in cells):continue
-  if any(re.search(r'未指派|未確認|待核|未核|草案|^-+$',c) for c in cells[:4]):continue
-  try:
-   stamp=datetime.fromisoformat(cells[3].replace('Z','+00:00'))
-   if stamp.tzinfo is None:continue
-  except ValueError:continue
-  links=re.findall(r'\[[^\]]+\]\(([^)]+)\)',cells[4])
-  for link in links:
-   parsed=urlparse(link)
-   if parsed.scheme=='https' and parsed.netloc:return True
-   if not parsed.scheme and (root/'common'/link.split('#')[0]).is_file():return True
- return False
-check('approved limits include joint review metadata and evidence link',limits_status!='APPROVED' or has_approval_record(),'document fields only; human review must verify evidence authenticity')
-if a.initial:
- check('initial snapshot: shared limits remain proposed',limits_status=='PROPOSED' and '尚待兩組' in limits)
-print('NOTE: No application, workbook, database, official framework CLI, PlantUML compilation, PNG visual, browser, remote Git or submission test is performed by this script.')
-print(f'SUMMARY: {sum(checks)}/{len(checks)} document checks passed.')
-sys.exit(0 if all(checks) else 1)
+import argparse, csv, hashlib, json, re, sys
+
+ROOT = Path(__file__).resolve().parents[1]
+STATUSES = {'NOT_RUN', 'PASS', 'FAIL', 'BLOCKED'}
+checks = []
+def check(name, ok, detail=''):
+    checks.append(bool(ok))
+    print(('PASS' if ok else 'FAIL') + ': ' + name + (' | ' + detail if detail else ''))
+def read(path):
+    p = path if isinstance(path, Path) else ROOT / path
+    if not p.is_file():
+        raise ValueError(f'Missing document: {p.relative_to(ROOT)}')
+    return p.read_text(encoding='utf-8')
+def safe_file(base, target):
+    p = (base / target).resolve()
+    return p if (p == ROOT or ROOT in p.parents) and p.is_file() else None
+def changes():
+    home = ROOT / 'openspec/changes'
+    active = sorted(p for p in home.iterdir() if p.is_dir() and p.name != 'archive' and (p/'proposal.md').is_file())
+    archived = sorted(p for p in (home/'archive').glob('*') if p.is_dir() and (p/'proposal.md').is_file())
+    return active, archived
+
+def locate_change(name=None):
+    active, archived = changes()
+    if name:
+        # Names only: do not treat user input as an arbitrary filesystem path.
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name):
+            raise ValueError('Use a change name, not a path.')
+        hits = [p for p in active + archived if p.name == name]
+        if not hits:
+            hits = [p for p in archived if p.name.endswith('-'+name)]
+    else:
+        hits = active if active else archived
+    if len(hits) != 1:
+        names = ', '.join(p.name for p in active + archived) or '(none)'
+        raise ValueError('Select one change with --change NAME. Available: ' + names)
+    return hits[0]
+
+def task_rows(path):
+    # Match OpenSpec's checkbox semantics: only x/X (with optional spaces) is done.
+    return [(m.group(2), m.group(1).strip().lower() == 'x') for m in re.finditer(r'^- \[([^\]]*)\]\s+(\d+\.\d+)\b', read(path), re.M)]
+
+def proposal_capabilities(proposal):
+    paths = set()
+    for section in re.finditer(r'^### (?:New|Modified) Capabilities\s*\n(.*?)(?=^###? |\Z)', proposal, re.M | re.S):
+        paths.update(re.findall(r'^-\s+`([a-z0-9][a-z0-9/-]*)`\s*:', section.group(1), re.M))
+    return paths
+
+def approval_record(limits):
+    if 'APPROVED' not in limits:
+        return False
+    for line in limits.splitlines():
+        if not line.startswith('|'):
+            continue
+        cells = [x.strip() for x in line.strip('|').split('|')]
+        if len(cells) != 5 or any(not x for x in cells):
+            continue
+        if any(re.search(r'未指派|未確認|待核|未核|草案|^-+$', x) for x in cells[:4]):
+            continue
+        try:
+            stamp = datetime.fromisoformat(cells[3].replace('Z', '+00:00'))
+            if stamp.tzinfo is None:
+                continue
+        except ValueError:
+            continue
+        for link in re.findall(r'\[[^\]]+\]\(([^)]+)\)', cells[4]):
+            u = urlparse(link)
+            if u.scheme == 'https' and u.netloc:
+                return True
+            if not u.scheme and safe_file(ROOT/'common', link.split('#')[0]):
+                return True
+    return False
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--initial', action='store_true', help='Check the original unimplemented snapshot only; not for ordinary development.')
+    parser.add_argument('--peer', type=Path, help='Other repo root for byte-identical common/ snapshot comparison.')
+    parser.add_argument('--change', help='Active name or archived name; auto-select only when unambiguous.')
+    args = parser.parse_args()
+    manifest = json.loads(read('docs/verification/BASELINE-MANIFEST.json'))
+    frd = read('common/CURRENT-FRD.md')
+    frids = re.findall(r'^- (FR-M\d{2}-\d{2})', frd, re.M)
+    qf = set(re.findall(r'QF-(?:M\d{2}-\d{2}|S\d{2}|DEL\d{2})', read('common/ACCEPTANCE.md')))
+    counts = manifest['counts']
+    check('FR declarations match the versioned baseline count', len(frids) == len(set(frids)) == counts['functional_requirements'])
+    check('shared acceptance IDs cover every FR', len(qf) == counts['common_acceptance_cases'] and {'QF-'+x[3:] for x in frids} <= qf)
+    decs = set(re.findall(r'\| (DEC-\d{3}) \|', read('common/DECISIONS.md')))
+    check('confirmed DEC IDs match baseline', decs == {f'DEC-{n:03}' for n in range(1, counts['decisions']+1)})
+    files = manifest['common_files']
+    check('common file identities match manifest', set(files) == {str(p.relative_to(ROOT)) for p in (ROOT/'common').glob('*.md')} and all(safe_file(ROOT, path) and hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == sha for path, sha in files.items()))
+    if args.peer:
+        peer = args.peer.resolve()
+        check('peer common files are byte-identical', peer.is_dir() and {p.name for p in (peer/'common').glob('*.md')} == {Path(k).name for k in files} and all((peer/k).is_file() and (peer/k).read_bytes() == (ROOT/k).read_bytes() for k in files))
+    selected = locate_change(args.change)
+    print('INFO: selected change: ' + str(selected.relative_to(ROOT)))
+    check('proposal, design and tasks exist', all((selected/p).is_file() for p in ['proposal.md', 'design.md', 'tasks.md']))
+    proposal = read(selected/'proposal.md')
+    declared = proposal_capabilities(proposal)
+    specs = {str(p.parent.relative_to(selected/'specs')): p for p in (selected/'specs').rglob('spec.md')}
+    meta = read(selected/'.openspec.yaml') if (selected/'.openspec.yaml').exists() else ''
+    skipped = bool(re.search(r'^skip_specs:\s*true\s*$', meta, re.M))
+    check('capabilities come from proposal, not a fixed count', set(specs) == declared and (bool(declared) or skipped), f'{len(specs)} capabilities')
+    bad = []
+    for capability, path in specs.items():
+        text = read(path)
+        sections = list(re.finditer(r'^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\s*\n(.*?)(?=^## |\Z)', text, re.M | re.S))
+        if not sections:
+            bad.append(capability)
+        for section in sections:
+            operation, body = section.groups()
+            if operation == 'RENAMED':
+                if 'FROM:' not in body or 'TO:' not in body:
+                    bad.append(capability)
+                continue
+            blocks = re.split(r'^### Requirement:', body, flags=re.M)[1:]
+            if not blocks:
+                bad.append(capability)
+            for block in blocks:
+                if operation == 'REMOVED':
+                    if 'Reason' not in block or 'Migration' not in block:
+                        bad.append(capability)
+                    continue
+                scenarios = re.split(r'^#### Scenario:', block, flags=re.M)[1:]
+                if not scenarios or any(not re.search(r'\b(?:WHEN|GIVEN)\b', s) or not re.search(r'\bTHEN\b', s) for s in scenarios):
+                    bad.append(capability)
+    check('behavior requirements have executable scenario structure', not bad, ', '.join(sorted(set(bad))))
+    selected_tasks = task_rows(selected/'tasks.md')
+    ids = [x[0] for x in selected_tasks]
+    check('selected task IDs are unique and checkboxes permit progress', bool(ids) and len(ids) == len(set(ids)))
+    with (ROOT/'docs/traceability.csv').open(encoding='utf-8', newline='') as f:
+        trace = list(csv.DictReader(f))
+    check('one trace row per current FR', len(trace) == len(frids) and {r['FR'] for r in trace} == set(frids))
+    trace_errors = []
+    owners = {}
+    for row in trace:
+        owner_name = row['change']
+        if owner_name not in owners:
+            owners[owner_name] = locate_change(owner_name)
+        owner = owners[owner_name]
+        main_spec = ROOT/'openspec/specs'/row['capability']/'spec.md'
+        target = main_spec if main_spec.exists() else owner/'specs'/row['capability']/'spec.md'
+        owner_tasks = {x[0] for x in task_rows(owner/'tasks.md')}
+        if not target.is_file() or row['FR'] not in read(target) or row['task'] not in owner_tasks or row['acceptance_test'] not in qf or 'US-' not in row['source']:
+            trace_errors.append(row['FR'])
+    check('FR/story/spec/test/task trace resolves before and after Archive', not trace_errors, ', '.join(trace_errors))
+    original = locate_change(manifest['initial_change'])
+    original_tasks = task_rows(original/'tasks.md')
+    check('original task IDs retained; additions allowed', set(manifest['initial_tasks']) <= {x[0] for x in original_tasks})
+    with (ROOT/'docs/evidence/test-results.csv').open(encoding='utf-8', newline='') as f:
+        ledger = list(csv.DictReader(f))
+    ledger_ids = [r['test_id'] for r in ledger]
+    check('ledger retains shared and risk cases without duplicate IDs', len(ledger_ids) >= counts['planned_test_cases'] and len(set(ledger_ids)) == len(ledger_ids) and qf <= set(ledger_ids) and {f'QF-H{n:02}' for n in range(1,21)} <= set(ledger_ids) and {f'QF-P1-URL{n:02}' for n in range(1,4)} <= set(ledger_ids))
+    check('product status vocabulary is valid', all(r['status'] in STATUSES for r in ledger))
+    invalid = []
+    for row in ledger:
+        if row['status'] in {'PASS','FAIL'} and not all(row[k].strip() for k in ['repo_commit','executed_at_timezone','executor','actual','evidence_link']):
+            invalid.append(row['test_id'])
+        if row['status'] == 'BLOCKED' and not (row['issue'].strip() or row['actual'].strip()):
+            invalid.append(row['test_id'])
+    check('executed or blocked cases include evidence fields', not invalid, ', '.join(invalid))
+    limits = read('common/SHARED-LIMITS.md')
+    match = re.search(r'^- 共同限制：(PROPOSED|APPROVED)(?:[，。\s]|$)', read('docs/STATUS.md'), re.M)
+    status = match.group(1) if match else None
+    check('shared limits have a supported state', status in {'PROPOSED','APPROVED'})
+    check('approved limits have joint-review evidence metadata', status != 'APPROVED' or approval_record(limits), 'format check only; humans verify authenticity')
+    broken = []
+    for path in ROOT.rglob('*.md'):
+        if any(x in path.parts for x in ['.git','history']):
+            continue
+        for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)', read(path)):
+            if re.match(r'^(https?://|mailto:|#)', target):
+                continue
+            if not (path.parent/target.split('#')[0]).exists():
+                broken.append(f'{path.relative_to(ROOT)} -> {target}')
+    check('current local Markdown links resolve', not broken, '; '.join(broken))
+    if args.initial:
+        check('initial change is active and has original task set', original.parent == ROOT/'openspec/changes' and {x[0] for x in original_tasks} == set(manifest['initial_tasks']))
+        check('initial snapshot tasks are all unfinished', not any(done for _, done in original_tasks))
+        check('initial product tests are all NOT_RUN', all(r['status'] == 'NOT_RUN' for r in ledger))
+        check('initial shared limits remain proposed', status == 'PROPOSED' and '尚待兩組' in limits)
+    print('NOTE: No official OpenSpec CLI, Apply, Sync, Archive, product, DB, workbook, browser or manual acceptance was executed by this script.')
+    print(f'SUMMARY: {sum(checks)}/{len(checks)} document checks passed.')
+    return 0 if all(checks) else 1
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as error:
+        print('FAIL: document validation cannot continue | ' + str(error))
+        sys.exit(1)
