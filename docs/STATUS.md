@@ -28,3 +28,7 @@
 ## 原生Sheets實作里程碑（2026-11-07）
 
 教師OAuth／Picker設定與snapshot→動態mapping→實際winner→completed→整本讀回驗證已實作。固定版本65項自動測試全數通過，其中25項Google模型／產品流程使用模擬Google transport；修正授權途中登出與狀態標籤版面。真實Cloud設定與當次grant未建立，GS-F01～08為BLOCKED，不算外部驗收通過。詳[本輪證據](verification/GOOGLE-2026-11-07.md)。
+
+## Google Cloud設定檢查點
+
+專用專案已建立、Sheets API已確認啟用；Picker服務條款與Auth Platform使用者資料政策等待當次確認，尚未建立OAuth client／key或取得帳號grant。修正Picker iframe referrer提示，詳[設定紀錄](verification/GOOGLE-CLOUD-SETUP-2026-11-07.md)。GS真實驗收狀態不變。
