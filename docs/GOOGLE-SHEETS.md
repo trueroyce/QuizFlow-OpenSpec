@@ -31,3 +31,7 @@ tests/google.test.ts涵蓋真實PostgreSQL產品流程、合成官方單題／�
 待Cloud設定與當次grant後，用兩份受控原生範例與非公開資料夾執行GS-F01～07，保存去敏ID與前後指紋、讀回差異及Google實際權限／unknown紀錄；GS-F08另從完整teacher＋A1/A2＋B1活動產生真實winner，並保留人工開表證據。未完成前不勾原生任務，不關閉EXT，不Sync／Archive。
 
 官方設計參考：[逐檔scope](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)、[Google Picker](https://developers.google.com/workspace/drive/picker/guides/overview)、[Web OAuth](https://developers.google.com/identity/protocols/oauth2/web-server)、[整本copy](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/copy)、[UpdateCells](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#updatecellsrequest)。
+
+## 本輪追加修正
+
+新增004_google_session_cleanup migration，OAuth state隨教師session刪除而cascade失效，避免進行過授權流程的教師無法登出；callback不能在登出後完成grant。另測同requestId並發只copy一次、不同來源重用requestId拒絕、Google503可能已copy與多副本歧義保持unknown，以及跨owner／學生／Origin在Google外部呼叫前拒絕。
