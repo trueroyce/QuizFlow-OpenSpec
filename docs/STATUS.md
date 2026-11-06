@@ -23,4 +23,4 @@
 
 ## 進階回歸完成（2026-11-07）
 
-固定版本39項自動測試全部通過：100輪同組競態、50輪20組、join/end雙順序、rollback、144格權限、draft邊界、斷線／回覆截斷與41個HTTP輪詢contexts。修正匯入先驗owner、未知結果恢復訊息與學生入口port。詳 [進階證據](verification/ADVANCED-2026-11-07.md)。正式瀏覽器p95、原生Sheets、共同核定與人工驗收缺口不因這次測試關閉。
+固定版本40項自動測試全部通過：100輪同組競態、50輪20組、join/end雙順序、rollback、144格權限、draft邊界、斷線／回覆截斷與41個HTTP輪詢contexts。修正匯入先驗owner、未知結果恢復訊息與學生入口port。詳 [進階證據](verification/ADVANCED-2026-11-07.md)。正式瀏覽器p95、原生Sheets、共同核定與人工驗收缺口不因這次測試關閉。
