@@ -68,3 +68,7 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 - mutation 需要受支援 loopback Origin；各組測試網址使用畫面提供的 localhost 子網域。
 - source-url 只接受 Google Sheets ID／網址，固定下載端點與限定 redirect hosts、大小／逾時；僅公開來源 `.xlsx` fallback，不含 OAuth 或原生完成版。
 - `X-QuizFlow-Verified: true` 代表機器已核對 .xlsx 目標文字／非目標保真，仍不代表人工 Sheets／Excel 開啟驗收。
+
+## 進階回歸補強（2026-11-07）
+
+匯入 source／example／source-url 在解析body、讀檔或外部下載之前先驗證teacher owner，拒絕其他活動教師的請求。HTTP回覆內容截斷／無法解析亦視為UNKNOWN，不能因已收到HTTP200就顯示已接受；學生重新同步後以own首答決定「已保存」或「尚未收到，請確認後再送」，不自動離線排隊。學生入口沿用目前網站埠，支援QF_WEB_PORT及編譯版API埠。共同限制仍PROPOSED，測試草案值不等於兩組核定。

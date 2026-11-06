@@ -49,7 +49,7 @@ pnpm openspec validate build-quizflow-v1 --strict --no-interactive
 python3 tools/validate_documents.py
 ```
 
-自動測試使用獨立暫存 DB／合成答案；包含動態工作簿、權限隔離、同組多裝置、同題唯一提交、提交／結束兩種鎖序列、賽中資料保密、回填、重啟保存等。瀏覽器操作另驗證教師＋A1/A2＋B1、結束取消、實際下載與 360px 畫面。**自動測試與瀏覽器自動操作不等於人工驗收或 93 個案例全部通過。**
+`pnpm test` 現在包含進階測試，約需一分鐘；只跑進階可用 `pnpm test:advanced`。自動測試使用獨立暫存 DB／合成答案；包含動態工作簿、權限隔離、同組多裝置、同題唯一提交、提交／結束兩種鎖序列、賽中資料保密、回填、重啟保存等。瀏覽器操作另驗證教師＋A1/A2＋B1、結束取消、實際下載與 360px 畫面。**自動測試與瀏覽器自動操作不等於人工驗收或 93 個案例全部通過。**
 
 最新功能與缺口見 [STATUS](docs/STATUS.md)、[產品驗證](docs/verification/PRODUCT-LOCAL.md)、[證據表](docs/evidence/test-results.csv)、[追溯矩陣](docs/traceability.csv)。[雙組功能對照](docs/FEATURE-COMPARISON.md) 仍是表頭固定 commit 的歷史快照；尚未與另一組共同刷新，不能當本分支即時狀態。
 
@@ -60,3 +60,5 @@ python3 tools/validate_documents.py
 共同規則仍是 [BASELINE](common/BASELINE.md)、[CURRENT-FRD](common/CURRENT-FRD.md) v1.3 的 47 FR、DEC-001～010 與共同 P1。唯一代理指示入口為 [STARTER-PROMPT](prompts/STARTER-PROMPT.md)，約束見 [AGENTS](AGENTS.md)。其他索引：[API](docs/API-CONTRACT.md)、[驗收](docs/ACCEPTANCE.md)、[外部問題](common/OPEN-GAPS.md)、[Sheets 可行性](common/SHEETS-FEASIBILITY.md)、[parity](docs/PARITY.md)、[Demo 與交付](docs/DELIVERY-PLAN.md)。
 
 文件檢查是輔助，不替代產品或人工驗收；已開始實作後不用 `--initial` 倒改進度。仍有雙組審查、原生 Sheets、人工驗收、影片與課程表單待完成；不得因 push／PR 就當作提交課程。
+
+進階套件涵蓋100輪同組競態、50輪20組競爭、join/end與mapping/start雙順序barrier、交易故障rollback、144格權限矩陣、Unicode與工作階段／限流草案邊界、回覆遺失及41個HTTP輪詢context。測量是API回覆至snapshot觀察，不冒充40個瀏覽器視窗或正式commit-to-render SLO。瀏覽器斷線代理 `tests/browser/network-harness.ts` 僅供隔離測試，不由正常啟動器載入、不提供產品故障注入端點。

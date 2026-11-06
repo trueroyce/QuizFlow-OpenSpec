@@ -178,3 +178,7 @@ Google Drive只存程式碼；執行資料與開發DB設定置於使用者本機
 - 本機 bootstrap 由 config 產生教師私密密碼檔、scrypt hash、獨立 owner；`quizflow_app` 為受限應用角色。
 - Google URL adapter 只有公開來源下載 .xlsx fallback；原生 copy／snapshot／completed／OAuth 設計仍未落地，不能把此 fallback 記為 3.6／7.4 完成。
 - 檢查與操作證據見 `docs/verification/PRODUCT-LOCAL.md`，未測分支保留 NOT_RUN。
+
+## 進階驗證補強（2026-11-07）
+
+`tests/advanced.test.ts` 使用全新PG資料目錄、多連線活動鎖barrier、測試DB專用故障trigger與本機HTTP代理；不新增正式故障API。`src/web/api.ts` 將傳輸中斷（含收到headers後body截斷）統一為UNKNOWN，StudentQuestions保存待查證題號並在scoped snapshot恢復後更新訊息，不自動補送。匯入於昂貴處理前驗owner。UI學生入口使用當前埠。測試時鐘僅以隔離DB timestamps調整；p95測量為ack-to-API-snapshot，仍需另做完整瀏覽器commit-to-render驗收。
