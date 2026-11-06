@@ -1,4 +1,4 @@
-# 目前交付狀態｜2026-11-06 Asia/Taipei
+# 目前交付狀態｜2026-11-07 Asia/Taipei
 
 - 可操作本機版本：教師登入、活動／組別、匯入 .xlsx／官方範例、動態預覽與校正、確認映射、開始、同組多裝置首答、兩組監看、結束、結果、原版面 Excel 與全提交 CSV；包含題組與勝出／參與摘要。
 - 真實 PostgreSQL 的權限／不可覆寫約束、活動 row lock、scope DTO 與正常重啟保存已有自動測試；瀏覽器另走教師＋A1/A2＋B1、360px 與真實下載。
@@ -16,3 +16,7 @@
 文件檢查不能替代產品驗收。PASS／FAIL 附固定完整 commit、含時區時間、實際結果與去敏證據；未完整覆蓋的原案例保持 NOT_RUN，部分進度寫在 actual。BLOCKED 記真實原因。教師密碼、session、加密金鑰與真實學生資料不進 Git。
 
 共同限制正式核定時，必須由兩組同步 common/SHARED-LIMITS.md 與 manifest，保存版本、兩組代表、ISO 8601 時間及證據連結，不能自行把 PROPOSED 改 APPROVED。日常用 tools/validate_documents.py，不用 --initial 倒改進度。
+
+## 本次試用代測
+
+使用者提供19項清單，由Codex實際瀏覽器操作：18項通過、1項桌面開表視覺確認待做；Excel檔案機器內容／格式核對已通過。找到並修正舊member登入覆蓋新活動邀請；21項自動回歸仍全通過。詳 [逐項結果](verification/CHECKLIST-2026-11-07.md)。這是AI執行的UI驗證，不等於使用者人工驗收。

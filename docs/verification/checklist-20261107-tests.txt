@@ -1,0 +1,34 @@
+$ tsx --test tests/environment.test.ts tests/product.test.ts
+PostgreSQL version: 17.11
+Synthetic test database preserved under temporary directory; no classroom data used.
+✔ local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration (871.877208ms)
+✔ Ctrl+C shuts down the dev process group without dumping connection details (1101.795916ms)
+▶ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export
+  ✔ official single 6/6 and grouped 4/6, marker cells are not answer targets (1.205583ms)
+  ✔ row/column shifts and renamed sheet use newly detected addresses (27.169542ms)
+  ✔ unseen question count and header location are parsed from structure (8.287917ms)
+  ✔ overlap, out of bounds, non-answer and formula targets reject (17.2095ms)
+  ✔ winner text, formulas-as-text, leading zero/newline and untouched ZIP entries (105.1715ms)
+  ✔ bad archives/macros/oversized expansion reject and CSV text is safe (345.027667ms)
+✔ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export (548.920167ms)
+▶ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races
+  ✔ teacher bootstrap, count limits, no partial groups, independent credentials (163.923791ms)
+  ✔ teacher privilege, cross-owner/cross-activity and Origin isolation (29.229875ms)
+  ✔ official dynamic import and invalid mapping never confirms (48.87575ms)
+  ✔ not-started/blank reject, atomic same-group first answer, no overwrite (9.93175ms)
+  ✔ student DTO stays identical when other group submits; subsequent rank retained (6.245584ms)
+  ✔ mapping/source frozen, end locks, existing result sessions and no late membership (33.679958ms)
+  ✔ completed workbook/CSV reflect only first answers and preserve original (16.553584ms)
+  ✔ grouped answer is one atomic submission, all parts from same winner (122.306042ms)
+  ✔ submission/end both serialized orders use independent DB connections and barrier (244.089792ms)
+  ✔ rate-limit 9/10/11, expiry and application role cannot overwrite accepted answers (14.349792ms)
+  ✔ normal database restart retains sessions, phase, source and result/export semantics (102.705375ms)
+✔ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races (1459.191708ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2354.474
