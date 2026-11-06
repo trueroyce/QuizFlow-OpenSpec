@@ -1,0 +1,58 @@
+$ tsx --test tests/environment.test.ts tests/product.test.ts tests/advanced.test.ts tests/client.test.ts
+▶ advanced real-PostgreSQL adversarial and load regressions
+  ✔ H01: 100 fresh-activity A1/A2 lock races, alternate queue order and safe retries (11243.716833ms)
+  ✔ H02: 50 fresh 20-group races, late 20th rank and independent q2, forged clocks ignored (41483.931291ms)
+  ✔ H18: join/end both lock orders after password validation; cookie only on committed join (161.978417ms)
+  ✔ H04/H06: post-insert transaction failure rolls back answers, event and sequence before retry/end (83.500667ms)
+  ✔ draft boundaries: all ECMAScript whitespace, Unicode 2000/2001 and preserved rawText (99.114291ms)
+  ✔ draft rate limits: rolling9/10/11, simulated59/60seconds, per-group isolation and spoof resistance (295.701333ms)
+  ✔ draft session idle8h/absolute24h before/after, teacher and member, expiry cannot create submissions (217.240083ms)
+  ✔ H07: role/owner matrix and rejected requests leave activity, source and submissions unchanged (218.924958ms)
+  ✔ H08: WAITING/ACTIVE no interference, no cache counters, concurrent end never yields ACTIVE results (133.673042ms)
+  ✔ H13: mapping edit/start two ordered barriers invalidate old confirmation or freeze it (200.152041ms)
+  ✔ H05 transport: discard committed response, pre-commit disconnect, safe recovery in ACTIVE and ENDED (287.517458ms)
+  ✔ load observation: teacher + 20 groups x 2 API contexts, 100 changes and 300 scoped observations (2846.540625ms)
+✔ advanced real-PostgreSQL adversarial and load regressions (58119.690959ms)
+ℹ H01: 100/100 rounds; alternating A1/A2 first lock waiter; seed=20261107; each retained 1 submission, rank1 and immutable rawText.
+ℹ H02: 50/50 rounds × 20 groups; 1100 accepted rows; q1 ranks1..20, q2 ranks1..2; synthetic date headers never affected authority.
+ℹ Time boundaries advanced using isolated DB timestamps; no wall-clock sleep or production clock changes. Values remain PROPOSED, not joint-approved.
+ℹ 41 real HTTP polling contexts / 100 writes / 300 scoped observations: ack-to-snapshot p95=764.6ms, max=784.7ms. API proxy measurement, not 40 browser windows or exact commit-to-render SLO.
+▶ client transport classifies incomplete responses as unknown, never as accepted
+  ✔ socket closed before headers (8.345417ms)
+  ✔ body stream fails after HTTP200 headers (1.602709ms)
+  ✔ malformed proxy body cannot become a success (0.584916ms)
+  ✔ known rejection and fully received acceptance retain server meaning (0.65775ms)
+✔ client transport classifies incomplete responses as unknown, never as accepted (11.915458ms)
+PostgreSQL version: 17.11
+Synthetic test database preserved under temporary directory; no classroom data used.
+✔ local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration (825.371666ms)
+✔ Ctrl+C shuts down the dev process group without dumping connection details (1184.910292ms)
+▶ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export
+  ✔ official single 6/6 and grouped 4/6, marker cells are not answer targets (0.846792ms)
+  ✔ row/column shifts and renamed sheet use newly detected addresses (29.048542ms)
+  ✔ unseen question count and header location are parsed from structure (8.72925ms)
+  ✔ overlap, out of bounds, non-answer and formula targets reject (24.617292ms)
+  ✔ winner text, formulas-as-text, leading zero/newline and untouched ZIP entries (108.79975ms)
+  ✔ bad archives/macros/oversized expansion reject and CSV text is safe (383.766292ms)
+✔ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export (599.823417ms)
+▶ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races
+  ✔ teacher bootstrap, count limits, no partial groups, independent credentials (172.123084ms)
+  ✔ teacher privilege, cross-owner/cross-activity and Origin isolation (31.534333ms)
+  ✔ official dynamic import and invalid mapping never confirms (55.0455ms)
+  ✔ not-started/blank reject, atomic same-group first answer, no overwrite (8.518542ms)
+  ✔ student DTO stays identical when other group submits; subsequent rank retained (4.85425ms)
+  ✔ mapping/source frozen, end locks, existing result sessions and no late membership (32.1845ms)
+  ✔ completed workbook/CSV reflect only first answers and preserve original (18.871291ms)
+  ✔ grouped answer is one atomic submission, all parts from same winner (130.365625ms)
+  ✔ submission/end both serialized orders use independent DB connections and barrier (260.455667ms)
+  ✔ rate-limit 9/10/11, expiry and application role cannot overwrite accepted answers (13.130292ms)
+  ✔ normal database restart retains sessions, phase, source and result/export semantics (95.454167ms)
+✔ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races (1492.686708ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58569.323542
