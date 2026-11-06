@@ -82,3 +82,7 @@
 ## 進階測試證據（2026-11-07）
 
 2.4：完成3階段×4未授權角色×12路由矩陣與Origin／跨活動偽造驗證，並修正匯入授權順序。4.2：100輪A1/A2及50輪20組權威交易／順位測試，原文、有效序號與唯一限制通過。對應證據：docs/verification/ADVANCED-2026-11-07.md。其他task仍依完整門檻保留；時間／長度草案已測，不等於SHARED-LIMITS核定。
+
+### 原生Google流程實作進度（2026-11-07）
+
+已新增教師逐檔OAuth／Picker設定、整本來源snapshot、既有動態mapping、從snapshot複製completed並用實際rank1 winner寫最小stringValue、全工作簿語意指紋讀回、持久unknown先查再重試。tests/google.test.ts使用真實隔離PostgreSQL與模擬Google transport，不能充作GS-F01～08真實外部驗收。Google Cloud專案／用戶端與當次帳號grant尚未設定；3.6、5.1、7.4、8.1 checkbox仍保留，EXT與共同核定不自行關閉。操作與限制見docs/GOOGLE-SHEETS.md。

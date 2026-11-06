@@ -2,7 +2,7 @@
 
 老師匯入 Guided Notes，學生分組搶答，活動結束後將每題最快有效提交填回原學習單。現已提供可操作的本機版本：教師登入、建組、單題／題組匯入及映射確認、分組作答、即時監看、結束與結果、Excel／CSV 下載。資料使用真實 PostgreSQL，正常重啟保留活動與答案。
 
-**目前完成 .xlsx 路徑，尚未完成原生 Google Sheets OAuth、snapshot／completed 副本寫回。** 公開 Sheets 網址僅能下載成 .xlsx 匯入，不代表原生路徑完成；EXT-01／02／03 與兩組限制核定仍待確認。不能宣稱全數課程驗收通過。
+**目前 .xlsx 路徑可用；原生 Google Sheets OAuth、snapshot／completed 副本流程已實作，真實 Google 授權與外部驗收待完成。** 公開 Sheets 網址下載仍是 .xlsx fallback；原生路徑請依 [Google 設定](docs/GOOGLE-SHEETS.md) 使用教師選檔器，尚不可宣稱 GS-F01～08 通過；EXT-01／02／03 與兩組限制核定仍待確認。不能宣稱全數課程驗收通過。
 
 ## 啟動與操作
 

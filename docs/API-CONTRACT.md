@@ -49,9 +49,9 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 
 權限／DTO／反偽造欄位／錯誤code都要有contract tests；路由與 DTO 由 tests/product.test.ts 驗證主要分支，其餘分支依 ledger 保留待測。
 
-## 原生Sheets完成版操作契約（工程修訂，尚未實作）
+## 原生Sheets完成版操作契約（本機已實作，真實Google驗收待做）
 
-受控早期spike與最終P1 URL UI分開。擬增POST /api/activities/:id/export/sheets（teacher owner、ENDED）及GET /api/activities/:id/exports/:operationId（同owner）作原生完成版建立／查證；路由名是本組提案，不是課程要求或已部署API。外部copy/write不放在Activity DB交易鎖內。
+POST /api/activities/:id/export/sheets（teacher owner、ENDED）建立／驗證完成版；GET /api/activities/:id/google-operations 只讀本機操作紀錄，POST /api/activities/:id/google-operations/:operation/recheck 明確觸發外部查證。POST /api/activities/:id/source-google 接收 fileId、folderId、requestId，建立整本來源快照再走動態解析／確認。外部copy/write不放在Activity DB交易鎖內。原生流程仍須真實Google授權及GS驗收，不宣稱部署完成。
 
 操作綁定activity、confirmedMappingVersion、snapshotId/fingerprint及最終結果版本。input不接受任意寫入spreadsheetId或A1覆寫已確認mapping；originalId/snapshotId一律不可當答案write目標。從凍結snapshot copy completedId，再核對metadata、tab identity及merge主格，僅RAW/stringValue及最小field mask寫合法目標，讀回保真後才回verified和成功連結。
 
@@ -72,3 +72,11 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 ## 進階回歸補強（2026-11-07）
 
 匯入 source／example／source-url 在解析body、讀檔或外部下載之前先驗證teacher owner，拒絕其他活動教師的請求。HTTP回覆內容截斷／無法解析亦視為UNKNOWN，不能因已收到HTTP200就顯示已接受；學生重新同步後以own首答決定「已保存」或「尚未收到，請確認後再送」，不自動離線排隊。學生入口沿用目前網站埠，支援QF_WEB_PORT及編譯版API埠。共同限制仍PROPOSED，測試草案值不等於兩組核定。
+
+## Google教師連結
+
+GET /api/google/status 只回configured／connected、scope與本機callback／origins；POST /api/google/config 接收網頁OAuth JSON、Picker API key、專案編號，加密本機保存，更新會清除舊連結。POST /api/google/connect 產生10分鐘、綁教師session與當次client設定的單次state／PKCE；GET /api/google/callback 驗證Lax HttpOnly state cookie與有效教師session，再換token、固定跳回本機教師首頁。教師Strict cookie不依賴跨站callback傳送。斷線或改設定會取消進行中的授權，舊refresh不可復活連結。
+
+POST /api/google/picker 僅owner教師可取短期access token供官方Picker；不放URL／localStorage。POST /api/google/disconnect 只刪本機refresh credentials與取消未完流程，不冒稱已向Google撤銷grant。範圍僅drive.file；不使用聊天助理connector憑證。所有POST沿用Origin與teacher驗證，來源／輸出另驗activity owner；學生DTO不帶Google檔案資料。
+
+原生操作HTTP200表示有可查證的操作紀錄，UI必須看status；只有verified回url。pending／unknown阻止來源確認與開賽；failed snapshot可重新選取來源建立新意圖。外部copy逾時後以operation appProperties查已存在副本，零個或多個結果均保持unknown，不再盲copy。GET有有限退避；copy/write不盲目自動重送。資料夾須可新增且可檢查非公開權限，沿用其共享，不新建共享。

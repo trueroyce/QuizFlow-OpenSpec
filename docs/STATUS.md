@@ -3,7 +3,7 @@
 - 可操作本機版本：教師登入、活動／組別、匯入 .xlsx／官方範例、動態預覽與校正、確認映射、開始、同組多裝置首答、兩組監看、結束、結果、原版面 Excel 與全提交 CSV；包含題組與勝出／參與摘要。
 - 真實 PostgreSQL 的權限／不可覆寫約束、活動 row lock、scope DTO 與正常重啟保存已有自動測試；瀏覽器另走教師＋A1/A2＋B1、360px 與真實下載。
 - 詳細證據與未測範圍見 [PRODUCT-LOCAL](verification/PRODUCT-LOCAL.md) 及 [ledger](evidence/test-results.csv)。不是 93 項全部通過，也不是人工驗收已完成。
-- 原生 Google Sheets OAuth／snapshot／completed 副本寫回：NOT_IMPLEMENTED。公開 Sheets 網址下載僅 .xlsx fallback，不算 GS-F01～08／7.4 通過。
+- 原生 Google Sheets OAuth／snapshot／completed 副本寫回：已實作本機介面、持久操作日誌與整合測試；真實 Google Cloud 用戶端與當次 OAuth 授權尚未建立，GS-F01～08／7.4 外部驗收未完成。公開 Sheets 網址下載仍僅 .xlsx fallback。設定與限制見 [Google Sheets](GOOGLE-SHEETS.md)。
 - 共同限制：PROPOSED，目前採草案值開發，待兩組核定，未單組更改 common/。
 - EXT-01／02／03：OPEN；雙組 parity、原生輸出認定、人工開表、p95／完整斷線風險矩陣仍待確認／補測。
 - OpenSpec 官方 CLI 1.16.0，沿用 build-quizflow-v1 Apply，strict validate 實跑；未 Sync／Archive，task checkbox 依完整門檻保留。

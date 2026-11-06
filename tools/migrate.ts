@@ -26,7 +26,8 @@ export async function migrate(config: Config) {
     await client.query('GRANT SELECT ON ALL TABLES IN SCHEMA public TO quizflow_app');
     await client.query('GRANT INSERT,UPDATE ON activities,activity_groups,questions,sessions,login_blocks TO quizflow_app');
     await client.query('GRANT INSERT ON submissions,activity_events,login_failures TO quizflow_app');
-    await client.query('GRANT DELETE ON questions,sessions TO quizflow_app');
+    await client.query('GRANT DELETE ON questions,sessions,google_connections TO quizflow_app');
+    await client.query('GRANT INSERT,UPDATE ON google_clients,google_connections,google_oauth_states,google_operations,google_sources TO quizflow_app');
     await client.query('COMMIT');
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); await pool.end(); }
