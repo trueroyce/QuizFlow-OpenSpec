@@ -1,6 +1,6 @@
 # 原生 Google Sheets 本機整合
 
-本機程式已實作，真實Google驗收尚未執行。這份是本組操作說明，不改共同FR／DEC或替代組長核定。公開網址匯入仍是Excel fallback；只有下列選檔器流程是原生來源。
+本機程式已實作，真實Google單題／題組完成版及移位多表／回覆遺失查證已執行；完整故障矩陣與使用者人工覆核尚未完成。詳[真實證據](verification/GOOGLE-LIVE-2026-11-07.md)。這份是本組操作說明，不改共同FR／DEC或替代組長核定。公開網址匯入仍是Excel fallback；只有下列選檔器流程是原生來源。
 
 ## 一次性設定
 
@@ -35,3 +35,5 @@ tests/google.test.ts涵蓋真實PostgreSQL產品流程、合成官方單題／�
 ## 本輪追加修正
 
 新增004_google_session_cleanup migration，OAuth state隨教師session刪除而cascade失效，避免進行過授權流程的教師無法登出；callback不能在登出後完成grant。另測同requestId並發只copy一次、不同來源重用requestId拒絕、Google503可能已copy與多副本歧義保持unknown，以及跨owner／學生／Origin在Google外部呼叫前拒絕。
+
+原生Sheets活動請使用「前往Google完成版」及下方「建立／驗證Google答案完成版」。解析用Excel中介檔未保留Google完整格式，因此不提供Excel下載，後端回422／GOOGLE_NATIVE_EXPORT；Excel來源活動維持原本Excel完成版流程。

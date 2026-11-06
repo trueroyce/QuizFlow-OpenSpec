@@ -1,0 +1,94 @@
+{
+  "executedAt": "2026-11-06T23:40:50.023Z",
+  "activity": "e2dd48a0-4487-4ee8-a9f8-c1758ecccfa7",
+  "fixtureId": "12hPAT4l-b_ziYaa8cmtMX5hD9Om93fnNxfPfaHtIy6g",
+  "snapshotId": "1YK7mI33I64Ir6LM9naZx6-qrrHhZ0yeM3JDUHJatMSs",
+  "completedId": "13x8r0TLlOJ7xvI0vlzuDocTGLBb5Ye1dcjwoASkIkyM",
+  "status": "verified",
+  "mapping": [
+    {
+      "label": "1",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "移位驗收表",
+          "target": "J8"
+        },
+        {
+          "label": "2",
+          "sheet": "移位驗收表",
+          "target": "J9"
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "移位驗收表",
+          "target": "J11"
+        },
+        {
+          "label": "2",
+          "sheet": "移位驗收表",
+          "target": "J12"
+        }
+      ]
+    },
+    {
+      "label": "3",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "移位驗收表",
+          "target": "I14"
+        }
+      ]
+    },
+    {
+      "label": "4",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "移位驗收表",
+          "target": "I16"
+        }
+      ]
+    }
+  ],
+  "oracle": [
+    "J8",
+    "J9",
+    "J11",
+    "J12",
+    "I14",
+    "I16"
+  ],
+  "tabs": [
+    "移位驗收表",
+    "驗收備註"
+  ],
+  "copyResponseLost": {
+    "initial": "unknown",
+    "recheck": "verified",
+    "copies": 1
+  },
+  "writeResponseLost": {
+    "initial": "unknown",
+    "recheck": "verified",
+    "writes": 1,
+    "totalCopies": 2
+  },
+  "originalChangedAfterSnapshotIsolated": true,
+  "sourceFingerprint": "4a6eae3d174081edcb9176fba75cffca8988f28f218a65dabc054af6c4796c89",
+  "snapshotFingerprintAfter": "4a6eae3d174081edcb9176fba75cffca8988f28f218a65dabc054af6c4796c89",
+  "completedFingerprint": "e3da71492acb2849802b3f81f91bf039097505553bce60863664087aedf747a2",
+  "officialFixtureUnchanged": true,
+  "notesFormulaRetained": true,
+  "notSelectedOrMissing404": {
+    "code": "GOOGLE_UNAVAILABLE",
+    "remoteStatus": 404,
+    "message": "Google無法存取所選檔案或資料夾，請重新選取有權限的項目。"
+  }
+}

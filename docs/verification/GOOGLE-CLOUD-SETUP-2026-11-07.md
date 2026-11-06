@@ -35,3 +35,7 @@
 - [完成版輸出資料夾](https://drive.google.com/drive/folders/1XPwfYxbQmAKPxi163hYBLkuqqYih_lZX)。
 
 使用者完成帳號授權後，從產品Picker明確選取上述來源／輸出資料夾，再做snapshot→動態mapping→真實兩組winner→completed與讀回。現階段沒有建立產品snapshot／completed，也沒有寫入真實Google答案。
+
+## 後續帳號授權與真實驗收已執行
+
+使用者本人完成Google提示與最終grant後，callback精確drive.file驗證通過，connected=true。產品Picker已明確選取兩份來源與輸出資料夾，真實snapshot／completed及答案寫入讀回已成功。上方connected=false及未寫入敘述是前一檢查點的歷史狀態；最新結果見[真實驗收](GOOGLE-LIVE-2026-11-07.md)。獨立scope宣告表仍待補，未擴大scope、發布OAuth應用或更改共享。

@@ -86,3 +86,7 @@
 ### 原生Google流程實作進度（2026-11-07）
 
 已新增教師逐檔OAuth／Picker設定、整本來源snapshot、既有動態mapping、從snapshot複製completed並用實際rank1 winner寫最小stringValue、全工作簿語意指紋讀回、持久unknown先查再重試。tests/google.test.ts使用真實隔離PostgreSQL與模擬Google transport，不能充作GS-F01～08真實外部驗收。Google Cloud專案／Web用戶端／受限Picker key與單一測試帳號已設定，帳號grant停在Google未驗證測試提示待本人確認；3.6、5.1、7.4、8.1 checkbox仍保留，EXT與共同核定不自行關閉。操作與限制見docs/GOOGLE-SHEETS.md。
+
+### 真實Google驗收更新（2026-11-07）
+
+本人grant完成。產品Picker、單題／題組兩組實際winner及completed、移位多表、真實copy/write後回覆遺失查證已執行；原件／snapshot保護與全本fingerprint讀回通過。修正原生活動不可下載僅供parser的Excel中介檔，改導向Google完成版。詳docs/verification/GOOGLE-LIVE-2026-11-07.md。完整失權／429／篡改矩陣、人工開表簽核仍待補，3.6／5.1／7.4／8.1不勾滿，EXT與共同核定不自行關閉。

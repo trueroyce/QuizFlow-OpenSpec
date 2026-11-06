@@ -19,7 +19,7 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 | POST /api/activities/:id/questions/:qid/submissions | 成員session | ACTIVE，body僅requestId＋answers[subId]=rawText | 身份推導group，拒絕跨組欄位；既有首答不覆寫 |
 | POST /api/activities/:id/end | owner | ACTIVE；client二次確認後，server同鎖序列 | 重複ENDED返回既有狀態；不重開 |
 | GET /api/activities/:id/results | owner或ENDED有效member | owner可完整紀錄；member只ENDED他組資料 | pre-END member403，禁止預載全組資料 |
-| GET /api/activities/:id/export/workbook | owner，ENDED | 最終結果＋confirmedMapping＋原件快照 | 不符合phase/來源/保真驗證拒絕，不送部分成功 |
+| GET /api/activities/:id/export/workbook | owner，ENDED | 最終結果＋confirmedMapping＋原件快照 | 不符合phase/來源/保真驗證拒絕；原生Google來源回422 GOOGLE_NATIVE_EXPORT，使用export/sheets，不送解析中介Excel |
 | GET /api/activities/:id/export/csv | owner，ENDED，P1 | 全部有效提交每小題一列，文字安全處理 | 必須與結果一致，不提供學生直接匯出特權 |
 
 ## 提交語意
