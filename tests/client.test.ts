@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {api,ApiError} from '../src/web/api.js';
+import {api,ApiError} from '../src/web/client-api.js';
 
 test('client transport classifies incomplete responses as unknown, never as accepted',async t=>{
  const original=globalThis.fetch;
@@ -10,4 +10,10 @@ test('client transport classifies incomplete responses as unknown, never as acce
   await t.test('malformed proxy body cannot become a success',async()=>{globalThis.fetch=async()=>new Response('<html>gateway error</html>',{status:502});await assert.rejects(api('/test','POST',{}),e=>e instanceof ApiError&&e.code==='UNKNOWN');});
   await t.test('known rejection and fully received acceptance retain server meaning',async()=>{globalThis.fetch=async()=>Response.json({code:'ACTIVITY_ENDED',message:'活動已結束'},{status:409});await assert.rejects(api('/test','POST',{}),e=>e instanceof ApiError&&e.code==='ACTIVITY_ENDED');globalThis.fetch=async()=>Response.json({status:'accepted',answers:{q:'raw'}});assert.deepEqual(await api('/test','POST',{}),{status:'accepted',answers:{q:'raw'}});});
  }finally{globalThis.fetch=original;}
+});
+
+test('development HTTP serves the client transport module as JavaScript, outside the API proxy',async()=>{
+ const {createServer}=await import('vite');const {projectRoot}=await import('../src/config.js');const {join}=await import('node:path');
+ const vite=await createServer({configFile:join(projectRoot,'vite.config.ts'),server:{host:'127.0.0.1',port:0,strictPort:false}});
+ try{await vite.listen();const address=vite.httpServer!.address() as {port:number};const base=`http://127.0.0.1:${address.port}`;const response=await fetch(base+'/main.tsx');assert.equal(response.status,200);const main=await response.text();const transport=main.match(/from\s*["']([^"']*\/client-api\.ts(?:\?[^"']*)?)["']/);assert.ok(transport,'Actual development entry must load the transport module outside /api proxy paths');const module=await fetch(new URL(transport[1],base));assert.equal(module.status,200);assert.match(module.headers.get('content-type')??'',/(javascript|ecmascript)/);assert.ok((await module.text()).includes('UNKNOWN'));}finally{await vite.close();}
 });

@@ -1,4 +1,4 @@
-import {api,ApiError} from './api';
+import {api,ApiError} from './client-api';
 import { useCallback,useEffect,useState,type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
@@ -39,6 +39,7 @@ function Activity({id,role,onBack}:{id:string;role:'teacher'|'member';onBack:()=
  useEffect(()=>{let active=true,timer:ReturnType<typeof setTimeout>,failures=0;async function poll(){try{const s=await api(`/activities/${id}/snapshot${role==='member'?'?view=member':''}`);if(active){setSnapshot(s);setOffline(false);failures=0;}}catch(e){if(active){setOffline(true);if((e as ApiError).code!=='UNKNOWN')setError((e as Error).message);failures++;}}finally{if(active)timer=setTimeout(poll,Math.min(8000,750*2**failures));}}void poll();return()=>{active=false;clearTimeout(timer);};},[id,role]);
  async function action(path:string,data:unknown={}){setBusy(true);setError('');setNotice('');try{await api(`/activities/${id}/${path}`,'POST',data);await refresh();return true;}catch(e){setError((e as Error).message);if((e as ApiError).code==='UNKNOWN')setOffline(true);return false;}finally{setBusy(false);}}
  async function upload(file:File){setBusy(true);setError('');try{const form=new FormData();form.append('file',file);await api(`/activities/${id}/source`,'POST',form);await refresh();setNotice('學習單已讀取，請核對題號與答案格。');}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ useEffect(()=>{if(snapshot?.phase==='ENDED')setError('');},[snapshot?.phase]);
  if(!snapshot)return <main className="page">{error?<Banner>{error}</Banner>:<p>正在同步活動…</p>}</main>;
  const s=snapshot;
  return <main className="page">{role==='teacher'&&<button className="text-button back" onClick={onBack}>← 所有活動</button>}<div className="page-heading activity-heading"><div><span className="eyebrow">{role==='teacher'?'LIVE CLASSROOM':s.groupName}</span><h1>{s.name}</h1><Pill phase={s.phase}/>{role==='member'&&<span className="phase-hint">{s.phase==='ACTIVE'?'自由選題，與組員討論後送出答案':s.phase==='WAITING'?'先和組員準備，老師開啟後即可作答':'一起看看這次的精彩答案'}</span>}</div>{role==='teacher'&&<div className="activity-code"><small>活動碼</small><strong>{s.code}</strong><button className="text-button" onClick={()=>navigator.clipboard.writeText(s.code??'').then(()=>setNotice('活動碼已複製'))}>複製</button></div>}</div>{offline&&<Banner>連線中斷／狀態未知。正在重新連線；確認伺服器紀錄前不會補送或宣告成功。</Banner>}{error&&<Banner>{error}</Banner>}{notice&&<Banner tone="success">{notice}</Banner>}
