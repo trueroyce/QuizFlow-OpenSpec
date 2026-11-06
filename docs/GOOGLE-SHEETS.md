@@ -8,7 +8,7 @@
 
 在Google Cloud選用專用專案，啟用Google Drive API、Google Sheets API、Google Picker API。設定Google Auth Platform的應用名稱／測試使用者，OAuth client type選Web application。預設callback精確為 http://127.0.0.1:3000/api/google/callback ；JavaScript origins為 http://127.0.0.1:5173 與 http://127.0.0.1:3000 ，換埠時以畫面顯示為準。API key限制對應本機網站referrers（含路徑萬用）、https://docs.google.com/* 與Picker API；官方Picker在docs.google.com iframe中執行，漏掉該來源會出現developer key invalid。OAuth JavaScript origins仍只登記本機網站，不把docs.google.com加進OAuth origins。網頁用戶端、key、project number須同專案。
 
-建立OAuth用戶端／持續憑證與新存取grant需要當次授權；本輪尚未建立。使用者最後完成Google登入與同意逐檔drive.file權限。設定用戶端不等於已同意檔案存取。Google未驗證應用若出現警告，先確認Cloud測試設定，不繞過瀏覽器安全警告。
+建立OAuth用戶端／持續憑證與新存取grant需要當次授權；本輪已依授權建立專用Web client與受限Picker key，帳號grant仍待本人在Google提示及權限頁確認。使用者最後完成Google登入與同意逐檔drive.file權限。設定用戶端不等於已同意檔案存取。Google未驗證應用若出現警告，先確認Cloud測試設定，不繞過瀏覽器安全警告。
 
 ## 正常操作
 
