@@ -85,4 +85,4 @@
 
 ### 原生Google流程實作進度（2026-11-07）
 
-已新增教師逐檔OAuth／Picker設定、整本來源snapshot、既有動態mapping、從snapshot複製completed並用實際rank1 winner寫最小stringValue、全工作簿語意指紋讀回、持久unknown先查再重試。tests/google.test.ts使用真實隔離PostgreSQL與模擬Google transport，不能充作GS-F01～08真實外部驗收。Google Cloud專案／用戶端與當次帳號grant尚未設定；3.6、5.1、7.4、8.1 checkbox仍保留，EXT與共同核定不自行關閉。操作與限制見docs/GOOGLE-SHEETS.md。
+已新增教師逐檔OAuth／Picker設定、整本來源snapshot、既有動態mapping、從snapshot複製completed並用實際rank1 winner寫最小stringValue、全工作簿語意指紋讀回、持久unknown先查再重試。tests/google.test.ts使用真實隔離PostgreSQL與模擬Google transport，不能充作GS-F01～08真實外部驗收。Google Cloud專案／Web用戶端／受限Picker key與單一測試帳號已設定，帳號grant停在Google未驗證測試提示待本人確認；3.6、5.1、7.4、8.1 checkbox仍保留，EXT與共同核定不自行關閉。操作與限制見docs/GOOGLE-SHEETS.md。
