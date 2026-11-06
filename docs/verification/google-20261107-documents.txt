@@ -1,0 +1,25 @@
+PASS: FR declarations match the versioned baseline count
+PASS: shared acceptance IDs cover every FR
+PASS: confirmed DEC IDs match baseline
+PASS: common file identities match manifest
+INFO: selected change: openspec/changes/build-quizflow-v1
+PASS: proposal, design and tasks exist
+PASS: capabilities come from proposal, not a fixed count | 8 capabilities
+PASS: behavior requirements have executable scenario structure
+PASS: selected task IDs are unique and checkboxes permit progress
+PASS: one trace row per current FR
+PASS: FR/story/spec/test/task trace resolves before and after Archive
+PASS: original and revised snapshot task IDs retained; additions allowed
+PASS: Sheets appendix has eight distinct engineering cases
+PASS: Sheets preparation, spike and P1 integration dependencies remain explicit
+PASS: selected/original explicit and registered task dependencies use known IDs and are acyclic
+PASS: Sheets capability keeps GS scenarios through active and archived layouts
+PASS: ledger retains shared and risk cases without duplicate IDs
+PASS: Sheets engineering cases are retained in the product ledger
+PASS: product status vocabulary is valid
+PASS: executed or blocked cases include evidence fields
+PASS: shared limits have a supported state
+PASS: approved limits have joint-review evidence metadata | format check only; humans verify authenticity
+PASS: current local Markdown links resolve
+NOTE: No official OpenSpec CLI, Apply, Sync, Archive, product, DB, workbook, browser or manual acceptance was executed by this script.
+SUMMARY: 22/22 document checks passed.

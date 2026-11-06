@@ -24,3 +24,7 @@
 ## 進階回歸完成（2026-11-07）
 
 固定版本40項自動測試全部通過：100輪同組競態、50輪20組、join/end雙順序、rollback、144格權限、draft邊界、斷線／回覆截斷與41個HTTP輪詢contexts。修正匯入先驗owner、未知結果恢復訊息與學生入口port。詳 [進階證據](verification/ADVANCED-2026-11-07.md)。正式瀏覽器p95、原生Sheets、共同核定與人工驗收缺口不因這次測試關閉。
+
+## 原生Sheets實作里程碑（2026-11-07）
+
+教師OAuth／Picker設定與snapshot→動態mapping→實際winner→completed→整本讀回驗證已實作。固定版本65項自動測試全數通過，其中25項Google模型／產品流程使用模擬Google transport；修正授權途中登出與狀態標籤版面。真實Cloud設定與當次grant未建立，GS-F01～08為BLOCKED，不算外部驗收通過。詳[本輪證據](verification/GOOGLE-2026-11-07.md)。
