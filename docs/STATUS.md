@@ -1,32 +1,17 @@
-# 首次交付狀態｜2026-11-05 UTC
+# 目前交付狀態｜2026-11-07 Asia/Taipei
 
-- 已準備：共同基線八檔、第一版 Prompt、完整框架規格／設計／任務、FR 追溯與驗收計畫。
-- 應用程式：NOT_IMPLEMENTED。本 Repo 目前不是可啟動系統。
-- 產品／工作簿／權限／競態／人工驗收：NOT_RUN。狀態表是待執行模板。
-- OpenSpec 官方 CLI：BLOCKED，本次執行環境 PATH 未找到 `openspec`。這只說明本環境，不代表他人不能安裝或執行。
-- 跨組交付：Spec Kit 的三圖、PNG與Diagram First由另一Repo處理；不把Spec Kit工具步驟硬套成本組Apply門檻。
-- 圖碼一致性：NOT_RUN，目前無產品程式。
-- 課程規範與期限問題：EXT-01／02／03 仍 OPEN。
-- 共同限制：PROPOSED，待兩組核定。
-- Demo／最終表單：NOT_RUN。
-- Git 遠端與 commit：以實際 GitHub 頁面與歷史為準。本交接版號不是 Git tag，本資料整理未建立正式 release/tag。
+- 本機核心流程可用：教師建立活動／組別，Excel或原生Google Sheets匯入、動態預覽／校正、確認、全題開賽、同組多裝置首答、兩組監看、結束、結果及CSV。含題組與勝出／參與摘要。
+- Google帳號已由本人授權，configured=true、connected=true，僅drive.file。產品Picker選取受控副本後，真實Google單題6/6、題組4/6都完成正式兩組winner→completed→整本讀回；原件與snapshot前後不變。公式開頭、前導零、Unicode、換行及1800字保持字串。
+- 另完成真實移位多表變體、copy／write成功後回覆遺失→unknown→查證verified；沒有重複copy/write。原件快照後改動不污染completed。詳[真實Google證據](verification/GOOGLE-LIVE-2026-11-07.md)。
+- 修正原生活動誤提供缺格式Excel中介檔：UI導向Google完成版，後端原生來源的Excel下載明確拒絕。Excel來源保留原格式完成版下載。
+- GS-F01／05有本輪真實證據；其餘GS依完整分支門檻保持NOT_RUN，部分成功寫入ledger。Google API失權／429完整矩陣、使用者人工開表覆核、正式瀏覽器p95、完整斷線風險矩陣尚未完成；不是93案全部通過。
+- Google Sheets兩份完成版已實際開啟，由AI視覺核對。不是使用者人工簽核；長答案沿用原範本不換行格式，可能向右溢出。Chrome舊分頁曾空白，IAB正常操作同場，原因未確認；未更動使用者擴充功能。Cloud獨立scope宣告清單待補，實際callback精確scope驗證已通過。
+- 原有7場活動保留，新增本輪3場測試活動與專用非公開副本。Google設定與refresh grant加密保存在本機，未提交Git；未更改共享。
+- 真實PostgreSQL權限、唯一首答、活動row lock、scope DTO及重啟保存已有測試。原40項進階回歸含100輪同組競態、50輪20組、144格權限、41個HTTP輪詢contexts；另25項Google模擬模型／故障測試。[進階紀錄](verification/ADVANCED-2026-11-07.md)、[Google模擬紀錄](verification/GOOGLE-2026-11-07.md)。最新下載防護與來源切換完整回歸66/66通過，build／OpenSpec strict與文件22/22通過，詳真實Google紀錄。
+- 共同限制：PROPOSED。EXT-01／02／03 OPEN。雙組parity、人工驗收、≤5分鐘Demo影片及課程表單尚未完成。技術成功不能代替助教對輸出形式的認定。
+- OpenSpec1.16.0沿用build-quizflow-v1 Apply，strict validate實跑。3.6／5.1／7.4／8.1依完整門檻保留，未Sync／Archive。未合併、部署或課程提交。
+- 分支work/annie-environment，Draft PR #1；commit及push以遠端歷史為準。[FEATURE-COMPARISON](FEATURE-COMPARISON.md)是歷史共同快照，不代表本分支即時狀態。
 
-## 狀態紀錄規則
+## 紀錄規則
 
-文件靜態檢查可 PASS，不能因此把產品案例改成 PASS。產品表只用 NOT_RUN／PASS／FAIL／BLOCKED；有實測才填 PASS／FAIL，並附時間、commit、實際結果與去敏證據。阻擋要寫明原因。
-
-`python3 tools/validate_documents.py` 是可持續使用的文件檢查，允許合法進度；`--initial` 只驗manifest所記本修訂全未執行快照，開發後不用它倒改已完成任務或測試狀態。
-
-## 共同限制核定後的更新契約
-
-日常文件檢查接受上方「共同限制」為 PROPOSED 或 APPROVED。正式核定後同時更新兩 Repo 的共同檔案與manifest，將common/SHARED-LIMITS.md明示APPROVED；其核定紀錄五欄須含版本、兩組代表、含時區ISO 8601時間、證據Markdown連結（HTTPS或相對於common/的既存檔案）。未有真正核定不得改APPROVED。文件腳本僅確認狀態與證據欄位，人工仍須核實來源與核准真實性。初始草案字串要求只在`--initial`生效。
-
-## 文件路徑與流程
-
-唯一入口是README。官方OpenSpec流程是主流程，自製腳本只做文件輔助檢查；它接受完成任務、新能力、明確選定的活動或歸檔Change。臨時流程回歸不等於官方Apply／Sync／Archive已執行。驗證報告、manifest與checksum統一位於docs/verification/。
-
-`test_document_validation.py`只在初始交接快照執行合成回歸，不是日常門檻。開發或歸檔後只跑日常validator；回歸程式顯示SKIP時沒有執行測試，也不代表PASS。
-
-## SHEETS-FEASIBILITY-r1
-
-僅文件與排程更新，35項任務未勾、93項產品／工程驗收NOT_RUN。來源唯讀檢視另記READ_ONLY_REVIEWED；產品OAuth、copy/write、完整merge／保真、真實E2E均未執行。1.5是準備，3.6是獲准後的真實spike，7.4仍P1 URL整合，8.1負責GS-F08。不變DEC-010／47FR／順位計分，EXT-01／02未關閉。
+詳[ledger](evidence/test-results.csv)。PASS／FAIL附固定完整commit、含時區時間與去敏證據；未完整覆蓋原案例保持NOT_RUN，部分進度寫actual。文件檢查不能代替產品／人工驗收。共同限制核定須兩組同步共同文件與manifest，不自行改PROPOSED。教師密碼、session、Google憑證與真實學生資料不進Git。

@@ -1,0 +1,16 @@
+{
+  "commit": "1fb209a2151d4cd7ecad2ba1e10ce6ca9870c88f",
+  "executedAt": "2026-11-06T23:50:06.757Z",
+  "connected": true,
+  "activities": 10,
+  "originalSevenPreserved": true,
+  "nativeExcelBlocked": 422,
+  "nativeExcelCode": "GOOGLE_NATIVE_EXPORT",
+  "nativeRepeatedExportVerified": true,
+  "sameCompletedOperation": true,
+  "existingExcelSourceExport": {
+    "status": 200,
+    "verified": true,
+    "bytes": 9595
+  }
+}

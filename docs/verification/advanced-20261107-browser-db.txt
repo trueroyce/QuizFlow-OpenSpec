@@ -1,0 +1,32 @@
+{
+  "phase": "ENDED",
+  "accepted": 5,
+  "questions": [
+    {
+      "label": "1",
+      "accepted": 1
+    },
+    {
+      "label": "2",
+      "accepted": 1
+    },
+    {
+      "label": "3",
+      "accepted": 1
+    },
+    {
+      "label": "4",
+      "accepted": 1
+    },
+    {
+      "label": "5",
+      "accepted": 1
+    },
+    {
+      "label": "6",
+      "accepted": 0
+    }
+  ],
+  "endSequence": 7,
+  "invariant": "No duplicate after lost response; pre-commit disconnect not queued; question6 stayed unanswered after end."
+}

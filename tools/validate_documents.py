@@ -5,7 +5,7 @@ Default accepts work progress, added capabilities, and archived changes.
 from pathlib import Path
 from datetime import datetime
 from urllib.parse import urlparse
-import argparse, csv, hashlib, json, re, sys
+import argparse, csv, hashlib, json, os, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUSES = {'NOT_RUN', 'PASS', 'FAIL', 'BLOCKED'}
@@ -21,6 +21,15 @@ def read(path):
 def safe_file(base, target):
     p = (base / target).resolve()
     return p if (p == ROOT or ROOT in p.parents) and p.is_file() else None
+def current_markdown(root):
+    # Installed dependencies and build output are not authored project documents.
+    excluded = {'.git', 'history', 'node_modules', '.venv', 'venv', 'dist', 'build', 'coverage', '.local', '__pycache__'}
+    for parent, directories, files in os.walk(root):
+        directories[:] = sorted(name for name in directories if name not in excluded)
+        for name in sorted(files):
+            if name.endswith('.md'):
+                yield Path(parent) / name
+
 def changes():
     home = ROOT / 'openspec/changes'
     active = sorted(p for p in home.iterdir() if p.is_dir() and p.name != 'archive' and (p/'proposal.md').is_file())
@@ -236,9 +245,7 @@ def main():
     check('shared limits have a supported state', status in {'PROPOSED','APPROVED'})
     check('approved limits have joint-review evidence metadata', status != 'APPROVED' or approval_record(limits), 'format check only; humans verify authenticity')
     broken = []
-    for path in ROOT.rglob('*.md'):
-        if any(x in path.parts for x in ['.git','history']):
-            continue
+    for path in current_markdown(ROOT):
         for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)', read(path)):
             if re.match(r'^(https?://|mailto:|#)', target):
                 continue

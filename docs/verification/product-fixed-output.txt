@@ -1,0 +1,109 @@
+✓ Lockfile passes supply-chain policies (verified 29m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +350
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/huangming-yi/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 350, reused 350, downloaded 0, added 350, done
+.../@embedded-postgres/darwin-arm64 postinstall$ node scripts/hydrate-symlinks.js
+.../@embedded-postgres/darwin-arm64 postinstall: Done
+
+dependencies:
++ @fastify/multipart 10.1.7
++ @fastify/static 10.1.10
++ exceljs 4.4.0
++ fastify 5.12.8
++ fflate 0.8.3
++ pg 8.23.1
++ react 19.3.1
++ react-dom 19.3.1
++ yauzl 3.4.0
+
+devDependencies:
++ @fission-ai/openspec 1.16.0
++ @types/node 26.6.6
++ @types/pg 8.23.1
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
++ @types/yauzl 3.4.0
++ embedded-postgres 17.11.0-beta.19
++ tsx 4.23.15
++ typescript 7.0.2
++ vite 8.3.5
+
+Done in 1.5s using pnpm v11.25.0
+$ tsc --noEmit
+$ tsx --test tests/environment.test.ts tests/product.test.ts
+PostgreSQL version: 17.11
+Synthetic test database preserved under temporary directory; no classroom data used.
+✔ local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration (6803.957208ms)
+✔ Ctrl+C shuts down the dev process group without dumping connection details (1297.002792ms)
+▶ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export
+  ✔ official single 6/6 and grouped 4/6, marker cells are not answer targets (0.497875ms)
+  ✔ row/column shifts and renamed sheet use newly detected addresses (19.5455ms)
+  ✔ unseen question count and header location are parsed from structure (5.143458ms)
+  ✔ overlap, out of bounds, non-answer and formula targets reject (15.089833ms)
+  ✔ winner text, formulas-as-text, leading zero/newline and untouched ZIP entries (87.385375ms)
+  ✔ bad archives/macros/oversized expansion reject and CSV text is safe (322.847917ms)
+✔ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export (487.592792ms)
+▶ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races
+  ✔ teacher bootstrap, count limits, no partial groups, independent credentials (174.772542ms)
+  ✔ teacher privilege, cross-owner/cross-activity and Origin isolation (33.827125ms)
+  ✔ official dynamic import and invalid mapping never confirms (51.948ms)
+  ✔ not-started/blank reject, atomic same-group first answer, no overwrite (9.881167ms)
+  ✔ student DTO stays identical when other group submits; subsequent rank retained (5.500833ms)
+  ✔ mapping/source frozen, end locks, existing result sessions and no late membership (33.6955ms)
+  ✔ completed workbook/CSV reflect only first answers and preserve original (17.221959ms)
+  ✔ grouped answer is one atomic submission, all parts from same winner (121.581667ms)
+  ✔ submission/end both serialized orders use independent DB connections and barrier (240.000042ms)
+  ✔ rate-limit 9/10/11, expiry and application role cannot overwrite accepted answers (12.875667ms)
+  ✔ normal database restart retains sessions, phase, source and result/export semantics (204.753ms)
+✔ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races (7143.454834ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8537.842042
+$ tsc --noEmit && vite build
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/web/index.html                   0.35 kB │ gzip:  0.26 kB
+dist/web/assets/index-BG5vz5kG.css   19.44 kB │ gzip:  5.20 kB
+dist/web/assets/index-B54ZVKyG.js   247.07 kB │ gzip: 77.49 kB
+
+✓ built in 168ms
+$ openspec validate build-quizflow-v1 --strict --no-interactive
+Change 'build-quizflow-v1' is valid
+PASS: FR declarations match the versioned baseline count
+PASS: shared acceptance IDs cover every FR
+PASS: confirmed DEC IDs match baseline
+PASS: common file identities match manifest
+INFO: selected change: openspec/changes/build-quizflow-v1
+PASS: proposal, design and tasks exist
+PASS: capabilities come from proposal, not a fixed count | 8 capabilities
+PASS: behavior requirements have executable scenario structure
+PASS: selected task IDs are unique and checkboxes permit progress
+PASS: one trace row per current FR
+PASS: FR/story/spec/test/task trace resolves before and after Archive
+PASS: original and revised snapshot task IDs retained; additions allowed
+PASS: Sheets appendix has eight distinct engineering cases
+PASS: Sheets preparation, spike and P1 integration dependencies remain explicit
+PASS: selected/original explicit and registered task dependencies use known IDs and are acyclic
+PASS: Sheets capability keeps GS scenarios through active and archived layouts
+PASS: ledger retains shared and risk cases without duplicate IDs
+PASS: Sheets engineering cases are retained in the product ledger
+PASS: product status vocabulary is valid
+PASS: executed or blocked cases include evidence fields
+PASS: shared limits have a supported state
+PASS: approved limits have joint-review evidence metadata | format check only; humans verify authenticity
+PASS: current local Markdown links resolve
+NOTE: No official OpenSpec CLI, Apply, Sync, Archive, product, DB, workbook, browser or manual acceptance was executed by this script.
+SUMMARY: 22/22 document checks passed.

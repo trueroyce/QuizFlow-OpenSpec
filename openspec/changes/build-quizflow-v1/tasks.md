@@ -1,13 +1,13 @@
 # QuizFlow｜實作待辦
 
-**全部未執行，未授權開始程式實作。** 下列是後續團隊計畫，checkbox不表示本次文件生成進度。每個task自帶測試／文件證據；技術細節調整不得改47 FR及DEC。A/B是建議分工角色，未指派真實人名。
+**已完成可操作的本機 .xlsx 產品切片；1.4、2.4、4.2 已完成，其餘 checkbox 依原任務完整驗收門檻保守保留。** 實際證據見docs/verification/ENVIRONMENT-1.4.md；checkbox表示驗證後的實作進度，不表示文件生成進度。每個task自帶測試／文件證據；技術細節調整不得改47 FR及DEC。A/B是建議分工角色，未指派真實人名。
 
 ## 1. 共同基線與環境（11/04–11/06）
 
 - [ ] 1.1 A/B共同審核v1.3含§15–16、47 FR、DEC及P1；驗證：兩組parity表引用同版本與完整差異紀錄，無歷史ID混用。
 - [ ] 1.2 由獲授權課程聯絡人確認EXT-01/02、時區及Google表單入口；驗證：保存原始公告／答覆與具體輸出要求，不以本文件推斷關閉；未確認列BLOCKED。
 - [ ] 1.3 兩組核定SHARED-LIMITS和trim字元集合，指派owner；驗證：QF-S10有相同邊界與雙方確認紀錄。
-- [ ] 1.4 A建立可重現工具環境、鎖定版本與秘密範例；驗證：乾淨checkout能依README啟動服務／DB，測試seed不含真憑證，記錄實際版本；不得把此草案當已啟動。
+- [x] 1.4 A建立可重現工具環境、鎖定版本與秘密範例；驗證：乾淨checkout能依README啟動服務／DB，測試seed不含真憑證，記錄實際版本；不得把此草案當已啟動。
 
 - [ ] 1.5 A/B [PREPARATION] 只做Sheets來源、最小權限、快照／映射／完成版與證據契約文件盤點；依賴：1.1；驗證：common/SHEETS-FEASIBILITY.md、官方樣本oracle及GS-F01～08待測清單完整。既有連線唯讀與產品OAuth分開，不寫產品程式、不copy/write、不建立憑證。
 
@@ -16,7 +16,7 @@
 - [ ] 2.1 A建立活動／組別schema與恰好N組的原子建立；驗證：QF-M01-01含上下限、失敗rollback，文件說明建立狀態及teacher owner。
 - [ ] 2.2 A實作活動碼＋組密碼驗證、可理解錯誤及核定rate limit；驗證：QF-M01-02/08、QF-H09，記錄錯誤code但不記秘密。
 - [ ] 2.3 A/B完成成員session、同組多裝置、ACTIVE晚加入及ENDED既有成員恢復；驗證：QF-M01-03/06/07、QF-M06-01、QF-S04、QF-H18包含join/end兩種barrier順序與無新session驗證，更新加入／重連說明。
-- [ ] 2.4 A為每個教師端點及下載做角色＋owner權限、CSRF／Origin檢查；驗證：QF-M01-04、QF-M05-05、QF-H07矩陣逐格附證據，README區分隔離browser contexts。
+- [x] 2.4 A為每個教師端點及下載做角色＋owner權限、CSRF／Origin檢查；驗證：QF-M01-04、QF-M05-05、QF-H07矩陣逐格附證據，README區分隔離browser contexts。
 - [ ] 2.5 A保護組密碼hash、教師專用顯示副本與管理bootstrap；驗證：QF-M01-05、QF-H09掃描程式／日誌／回應／文件無秘密，寫出本機啟動與憑證安全說明。
 
 ## 3. 先做高風險工作簿切片（11/06–11/12；依賴1.1、1.3；B與2平行）
@@ -32,7 +32,7 @@
 ## 4. 公平搶答交易切片（11/09–11/15；依賴2.1–2.4、3.4）
 
 - [ ] 4.1 A完成全題同時開放及ACTIVE／身份／完整性／未知key驗證；驗證：QF-M03-01/02、QF-S01/02、共享trim/Unicode邊界，無效請求不占位，更新API契約。
-- [ ] 4.2 A實作Activity row lock、submission/rank唯一約束和不可覆寫重送；驗證：QF-M03-04/05/06、QF-H01/02真DB多連線多輪測試，保存權威序列查詢與失敗診斷。
+- [x] 4.2 A實作Activity row lock、submission/rank唯一約束和不可覆寫重送；驗證：QF-M03-04/05/06、QF-H01/02真DB多連線多輪測試，保存權威序列查詢與失敗診斷。
 - [ ] 4.3 A將結束事件與提交放同序列；驗證：QF-M03-07、QF-H03/04涵蓋兩種先後、rollback、重複結束與不可重開，記錄線性化語意。
 
 ## 5. P0結果與完成版（11/12–11/17；依賴3、4）
@@ -68,3 +68,25 @@
 - 完成實作、實際測試與共同審查後才同步／archive change，保留完整歷史。
 - 未獲授權的GitHub建立／push、公開影片、外部寄信或表單提交不能因列在tasks就自行執行。
 - 發現規格誤差先修相關artifact及共同baseline；所有受影響測試與文件重跑／重查。
+
+## 2026-11-06 本機產品進度
+
+使用者已明確授權繼續實作與分段 push。本輪已完成 2.x 的身分／活動主要路徑、3.1–3.5 的 xlsx 匯入／校正、4.x 交易、5.x 的 xlsx 回填與結果、6.x 兩端 UI、7.1 題組、7.2 CSV、7.3 摘要的主要程式。自動測試與瀏覽器操作見 `docs/verification/PRODUCT-LOCAL.md`。
+
+保留 checkbox 的原因：1.1／1.3 雙組審核尚未核定，部分原任務要求完整風險矩陣、多輪／斷線／p95 與人工開表證據尚未全部覆蓋，不能因畫面可操作就勾整項。3.6、原生 5.1、7.4、GS-F01～08 尚未完成；8.x 的人工完整驗收、跨組 parity、影片與表單仍待執行。後續按 ledger 補測再逐項勾選，沿用同一 Change。
+
+## 2026-11-07 試用回歸
+
+2.3加入流程修正：明確新邀請優先重新驗證，不被舊member cookie帶回舊活動；一般已登入活動重整仍恢復。19項試用18通過、1項桌面視覺開表未完成，證據見 docs/verification/CHECKLIST-2026-11-07.md。既有21項自動回歸通過；不因此勾滿仍含共同審核／完整矩陣的任務。
+
+## 進階測試證據（2026-11-07）
+
+2.4：完成3階段×4未授權角色×12路由矩陣與Origin／跨活動偽造驗證，並修正匯入授權順序。4.2：100輪A1/A2及50輪20組權威交易／順位測試，原文、有效序號與唯一限制通過。對應證據：docs/verification/ADVANCED-2026-11-07.md。其他task仍依完整門檻保留；時間／長度草案已測，不等於SHARED-LIMITS核定。
+
+### 原生Google流程實作進度（2026-11-07）
+
+已新增教師逐檔OAuth／Picker設定、整本來源snapshot、既有動態mapping、從snapshot複製completed並用實際rank1 winner寫最小stringValue、全工作簿語意指紋讀回、持久unknown先查再重試。tests/google.test.ts使用真實隔離PostgreSQL與模擬Google transport，不能充作GS-F01～08真實外部驗收。Google Cloud專案／Web用戶端／受限Picker key與單一測試帳號已設定，帳號grant停在Google未驗證測試提示待本人確認；3.6、5.1、7.4、8.1 checkbox仍保留，EXT與共同核定不自行關閉。操作與限制見docs/GOOGLE-SHEETS.md。
+
+### 真實Google驗收更新（2026-11-07）
+
+本人grant完成。產品Picker、單題／題組兩組實際winner及completed、移位多表、真實copy/write後回覆遺失查證已執行；原件／snapshot保護與全本fingerprint讀回通過。修正原生活動不可下載僅供parser的Excel中介檔，改導向Google完成版。詳docs/verification/GOOGLE-LIVE-2026-11-07.md。完整失權／429／篡改矩陣、人工開表簽核仍待補，3.6／5.1／7.4／8.1不勾滿，EXT與共同核定不自行關閉。

@@ -1,6 +1,6 @@
-# API與可見資料契約｜OpenSpec設計提案
+# API與可見資料契約｜本機實作
 
-API路徑是本組實作提案，不是兩組必須同名的共同介面。共同要求是身份、狀態、有效性、順位與錯誤業務結果一致。所有端點仍須實作、測試及記錄精確OpenAPI版本；本文件不是已部署服務說明。
+API路徑是本組實作提案，不是兩組必須同名的共同介面。共同要求是身份、狀態、有效性、順位與錯誤業務結果一致。下列本機端點已實作（原生 Sheets 區段除外），未提供獨立 OpenAPI 文件；自動測試不代表所有權限矩陣已驗收。
 
 ## 路由與權限
 
@@ -19,7 +19,7 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 | POST /api/activities/:id/questions/:qid/submissions | 成員session | ACTIVE，body僅requestId＋answers[subId]=rawText | 身份推導group，拒絕跨組欄位；既有首答不覆寫 |
 | POST /api/activities/:id/end | owner | ACTIVE；client二次確認後，server同鎖序列 | 重複ENDED返回既有狀態；不重開 |
 | GET /api/activities/:id/results | owner或ENDED有效member | owner可完整紀錄；member只ENDED他組資料 | pre-END member403，禁止預載全組資料 |
-| GET /api/activities/:id/export/workbook | owner，ENDED | 最終結果＋confirmedMapping＋原件快照 | 不符合phase/來源/保真驗證拒絕，不送部分成功 |
+| GET /api/activities/:id/export/workbook | owner，ENDED | 最終結果＋confirmedMapping＋原件快照 | 不符合phase/來源/保真驗證拒絕；原生Google來源回422 GOOGLE_NATIVE_EXPORT，使用export/sheets，不送解析中介Excel |
 | GET /api/activities/:id/export/csv | owner，ENDED，P1 | 全部有效提交每小題一列，文字安全處理 | 必須與結果一致，不提供學生直接匯出特權 |
 
 ## 提交語意
@@ -47,14 +47,36 @@ API路徑是本組實作提案，不是兩組必須同名的共同介面。共�
 
 寫入同活動state／mapping／submission及新member session皆按同一Activity lock序列。加入先在鎖外驗密碼，入鎖後再查phase／group／密碼版本，僅WAITING或ACTIVE可insert session並commit後核發cookie；end先commit時不得建立新身分。快照以同一DB讀取snapshot判定phase和資料scope。Cache-Control採private/no-store；跨身份快取key禁止共用。若用ETag，只雜湊該身份當下可見payload。輪詢不傳全域revision，否則他組作答會形成側漏。
 
-權限／DTO／反偽造欄位／錯誤code都要有contract tests；API路由是否存在、輸出JSON是否符合schema仍待實作後驗證。
+權限／DTO／反偽造欄位／錯誤code都要有contract tests；路由與 DTO 由 tests/product.test.ts 驗證主要分支，其餘分支依 ledger 保留待測。
 
-## 原生Sheets完成版操作契約（工程修訂，尚未實作）
+## 原生Sheets完成版操作契約（本機已實作，真實Google驗收待做）
 
-受控早期spike與最終P1 URL UI分開。擬增POST /api/activities/:id/export/sheets（teacher owner、ENDED）及GET /api/activities/:id/exports/:operationId（同owner）作原生完成版建立／查證；路由名是本組提案，不是課程要求或已部署API。外部copy/write不放在Activity DB交易鎖內。
+POST /api/activities/:id/export/sheets（teacher owner、ENDED）建立／驗證完成版；GET /api/activities/:id/google-operations 只讀本機操作紀錄，POST /api/activities/:id/google-operations/:operation/recheck 明確觸發外部查證。POST /api/activities/:id/source-google 接收 fileId、folderId、requestId，建立整本來源快照再走動態解析／確認。外部copy/write不放在Activity DB交易鎖內。原生流程仍須真實Google授權及GS驗收，不宣稱部署完成。
 
 操作綁定activity、confirmedMappingVersion、snapshotId/fingerprint及最終結果版本。input不接受任意寫入spreadsheetId或A1覆寫已確認mapping；originalId/snapshotId一律不可當答案write目標。從凍結snapshot copy completedId，再核對metadata、tab identity及merge主格，僅RAW/stringValue及最小field mask寫合法目標，讀回保真後才回verified和成功連結。
 
 輸出狀態pending／verified／failed／unknown；copy/write不保證跨API原子。逾時先查已知操作及副本實際狀態再重試，unknown不假成功、不重複建立可見成功輸出，無法查證交人工。權限不足、scope不適用或撤銷明示，不能要求公開原表。新增OAuth/持續存取需當次授權；現有助理connector不能替代產品身分。完整oracle與GS-F01～08見[共同附錄](../common/SHEETS-FEASIBILITY.md)。
 
 來源指紋包含所有答案目標格原值／型別／公式；expected_write_set E由winner與凍結mapping推導，實際written_cells W必須等於E；完成版diff只允許W內實際寫入winner cells的userEnteredValue等於預期字串，其他格（含未作答目標）及格式皆與snapshot比對。runtime機器讀回通過才verified，GS-F04／08另留人工驗收證據，不把人工看表強制成每次匯出的同步gate。
+
+## 本機實作補充
+
+- `GET /api/session` 取得目前角色，`POST /api/logout` 登出；`GET /api/activities` 僅列自己的活動。
+- `GET /api/join-groups?code=...` 只供選組名稱，不回密碼或提交資訊。
+- `POST /api/activities/:id/example` 的 kind 為 single／grouped，走相同解析／確認流程。
+- member snapshot／results 使用 `?view=member`，僅讀 member cookie；預設要求 teacher cookie，避免同 hostname 的教師／學生角色混用。
+- mutation 需要受支援 loopback Origin；各組測試網址使用畫面提供的 localhost 子網域。
+- source-url 只接受 Google Sheets ID／網址，固定下載端點與限定 redirect hosts、大小／逾時；僅公開來源 `.xlsx` fallback，不含 OAuth 或原生完成版。
+- `X-QuizFlow-Verified: true` 代表機器已核對 .xlsx 目標文字／非目標保真，仍不代表人工 Sheets／Excel 開啟驗收。
+
+## 進階回歸補強（2026-11-07）
+
+匯入 source／example／source-url 在解析body、讀檔或外部下載之前先驗證teacher owner，拒絕其他活動教師的請求。HTTP回覆內容截斷／無法解析亦視為UNKNOWN，不能因已收到HTTP200就顯示已接受；學生重新同步後以own首答決定「已保存」或「尚未收到，請確認後再送」，不自動離線排隊。學生入口沿用目前網站埠，支援QF_WEB_PORT及編譯版API埠。共同限制仍PROPOSED，測試草案值不等於兩組核定。
+
+## Google教師連結
+
+GET /api/google/status 只回configured／connected、scope與本機callback／origins；POST /api/google/config 接收網頁OAuth JSON、Picker API key、專案編號，加密本機保存，更新會清除舊連結。POST /api/google/connect 產生10分鐘、綁教師session與當次client設定的單次state／PKCE；GET /api/google/callback 驗證Lax HttpOnly state cookie與有效教師session，再換token、固定跳回本機教師首頁。教師Strict cookie不依賴跨站callback傳送。斷線或改設定會取消進行中的授權，舊refresh不可復活連結。
+
+POST /api/google/picker 僅owner教師可取短期access token供官方Picker；不放URL／localStorage。POST /api/google/disconnect 只刪本機refresh credentials與取消未完流程，不冒稱已向Google撤銷grant。範圍僅drive.file；不使用聊天助理connector憑證。所有POST沿用Origin與teacher驗證，來源／輸出另驗activity owner；學生DTO不帶Google檔案資料。
+
+原生操作HTTP200表示有可查證的操作紀錄，UI必須看status；只有verified回url。pending／unknown阻止來源確認與開賽；failed snapshot可重新選取來源建立新意圖。外部copy逾時後以operation appProperties查已存在副本，零個或多個結果均保持unknown，不再盲copy。GET有有限退避；copy/write不盲目自動重送。資料夾須可新增且可檢查非公開權限，沿用其共享，不新建共享。

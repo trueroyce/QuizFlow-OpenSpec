@@ -1,0 +1,165 @@
+{
+  "executedAt": "2026-11-06T23:36:44.873Z",
+  "activity": "f0a43d7c-a7c0-4f3f-954c-61d85eca8895",
+  "kind": "single",
+  "sourceId": "1z_qRSK83rmxuoYtt-IrP_j6Dju8S76y3yG1HSMKseSU",
+  "snapshotId": "1RW0Jo-iowUKnapdJzb_AoCP9z8GngD6i0Iy0Hu0jqiY",
+  "completedId": "126_niSEKmq86i6VteVoDUFsL7EkHSaJuXI70KS-IURw",
+  "operationId": "a0a9615f-0b58-4d8c-a4ac-a4491612a0ed",
+  "status": "verified",
+  "errorCode": null,
+  "oracle": [
+    "G5",
+    "G7",
+    "G9",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "mapping": [
+    {
+      "label": "1",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "學習單",
+          "target": "G5"
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "學習單",
+          "target": "G7"
+        }
+      ]
+    },
+    {
+      "label": "3",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "學習單",
+          "target": "G9"
+        }
+      ]
+    },
+    {
+      "label": "4",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "學習單",
+          "target": "G11"
+        }
+      ]
+    },
+    {
+      "label": "5",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "學習單",
+          "target": "G13"
+        }
+      ]
+    },
+    {
+      "label": "6",
+      "parts": [
+        {
+          "label": "1",
+          "sheet": "學習單",
+          "target": "G15"
+        }
+      ]
+    }
+  ],
+  "mappingHash": "73c4308b1e3e666909d59ca89d4da1a0e8626225d7ca8912afc42e4b282f12c1",
+  "originalBefore": "c3560d8b4d6d7aef2dd11aaf9256147764b50f2a8a13d5d157a11043b4644a01",
+  "snapshotBefore": "c3560d8b4d6d7aef2dd11aaf9256147764b50f2a8a13d5d157a11043b4644a01",
+  "originalAfter": "c3560d8b4d6d7aef2dd11aaf9256147764b50f2a8a13d5d157a11043b4644a01",
+  "snapshotAfter": "c3560d8b4d6d7aef2dd11aaf9256147764b50f2a8a13d5d157a11043b4644a01",
+  "duplicateStatus": "already_submitted",
+  "isolatedMemberSessions": 3,
+  "accepted": 10,
+  "expectedFingerprint": "3cd49f6a5e92221431a78d2e5b9f48bb37d5ee5308f0b0134075d6c4ee1f9c5f",
+  "actualFingerprint": "3cd49f6a5e92221431a78d2e5b9f48bb37d5ee5308f0b0134075d6c4ee1f9c5f",
+  "writes": [
+    {
+      "row": 4,
+      "sheet": "學習單",
+      "value": "=1+1",
+      "column": 6
+    },
+    {
+      "row": 6,
+      "sheet": "學習單",
+      "value": "+1",
+      "column": 6
+    },
+    {
+      "row": 8,
+      "sheet": "學習單",
+      "value": "-1",
+      "column": 6
+    },
+    {
+      "row": 10,
+      "sheet": "學習單",
+      "value": "@樣貌",
+      "column": 6
+    },
+    {
+      "row": 12,
+      "sheet": "學習單",
+      "value": "001\n中文😀",
+      "column": 6
+    }
+  ],
+  "readback": [
+    {
+      "sheet": "學習單",
+      "row": 4,
+      "column": 6,
+      "value": {
+        "stringValue": "=1+1"
+      }
+    },
+    {
+      "sheet": "學習單",
+      "row": 6,
+      "column": 6,
+      "value": {
+        "stringValue": "+1"
+      }
+    },
+    {
+      "sheet": "學習單",
+      "row": 8,
+      "column": 6,
+      "value": {
+        "stringValue": "-1"
+      }
+    },
+    {
+      "sheet": "學習單",
+      "row": 10,
+      "column": 6,
+      "value": {
+        "stringValue": "@樣貌"
+      }
+    },
+    {
+      "sheet": "學習單",
+      "row": 12,
+      "column": 6,
+      "value": {
+        "stringValue": "001\n中文😀"
+      }
+    }
+  ]
+}

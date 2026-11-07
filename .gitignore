@@ -22,3 +22,7 @@ dist/
 build/
 .DS_Store
 # PlantUML PNG evidence is intentionally tracked when genuinely generated.
+
+# Local runtime, database and generated tooling
+.local/
+*.log
