@@ -6,14 +6,40 @@
 
 ## 啟動與操作
 
-此 Mac 可雙擊 **啟動開發環境.command**。其他環境使用 Node **24.22.1**、pnpm **11.25.0**，在 repo 根目錄依序執行：
+以下是啟動既有產品，不需要重新初始化OpenSpec。先clone本repo，所有命令在repo根目錄執行。使用Node.js **24.22.1(x64 Windows)**、pnpm **11.25.0**；內建資料庫由`embedded-postgres@17.11.0-beta.19`提供PostgreSQL17.11，**不需另外安裝系統PostgreSQL**。首次安裝需網路下載套件及平台資料庫二進位檔。
+
+### Windows x64(PowerShell)
+
+先從[Node.js官方下載](https://nodejs.org/en/download)準備指定Node版本，並依[pnpm官方安裝說明](https://pnpm.io/installation)準備指定pnpm版本，確認兩者所在目錄在目前終端機PATH。不要為此關閉安全性或修改全機ExecutionPolicy。
+
+```powershell
+node --version
+pnpm.cmd --version
+# 應分別顯示v24.22.1及11.25.0
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd build
+pnpm.cmd dev
+```
+
+使用`pnpm.cmd`可避開PowerShell阻擋`pnpm.ps1`的情況。Windows ARM64原生Node不是本次驗證範圍，不能直接套用x64成功結論。
+
+### macOS(Terminal)
+
+準備Node24.22.1及pnpm11.25.0，先以`node --version`、`pnpm --version`確認。macOS ARM64已有repo歷史驗證；本次未重跑，Intel未驗證。
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm build
 pnpm dev
 ```
 
-打開 **http://127.0.0.1:5173**。首次教師登入可在登入頁展開「使用本機教師密碼檔」，選取啟動時產生的 `~/.quizflow-local/<此 checkout 的識別碼>/teacher-password.txt`。不要將這個檔案或其內容分享、提交 Git。
+`啟動開發環境.command`是既有Mac便利入口，不代表免裝前置工具；遇錯先用上述Terminal命令查看訊息。不要把Windows的node_modules搬到Mac。
+
+### 開啟與首次登入
+
+開啟 **http://127.0.0.1:5173**，API為3000，資料庫為55432。首次教師登入在登入頁展開「使用本機教師密碼檔」，選取該次資料目錄的`teacher-password.txt`。預設位置依程式為使用者家目錄下`.quizflow-local/<checkout識別碼>/`(Windows通常從`$HOME`尋找；Mac為`~`)；若設定`QF_DATA_DIR`則以它為準。不要分享密碼檔或提交Git。此次Windows驗證使用隔離暫存資料目錄，**未以正常預設資料位置完成持久化啟動驗證**。
+
+.xlsx本機示範不需登入Google；[Google設定](docs/GOOGLE-SHEETS.md)是另外的選用流程，本次未測。
 
 1. 老師建立活動及組別，選擇官方單題／題組範例，或上傳 `.xlsx`。
 2. 核對題目、子題及工作表／答案格；必要時校正或排除題目，再儲存並確認映射。
@@ -22,6 +48,29 @@ pnpm dev
 5. 老師二次確認結束後，學生才看完整結果。老師可下載原版面完成版 Excel 或全部有效提交 CSV。最快代表提交順序，**不代表答案正確**。
 
 預設為單機示範，只監聽 loopback，其他組員需 clone 並在自己的電腦啟動，不能用你的 `127.0.0.1` 遠端連入。Ctrl+C 停止本輪服務與資料庫，再啟動沿用資料。
+
+### 常見問題、安全停止及平台邊界
+
+- 安裝或啟動失敗：先確認Node/pnpm版本、目前目錄、套件下載與錯誤日誌。此版不依賴全域`initdb`；不要把SpecKit的PostgreSQL修法直接套用。
+- 看到舊畫面：確認是本repo的5173服務，不是另一個終端機的舊服務；停止舊服務後重開、重新整理。採編譯版`pnpm start`時，每次更新程式後先`pnpm build`。
+- 正常停止：在啟動的終端機按Ctrl+C，等待網站/API/資料庫結束。若埠仍占用，先核對process命令列及資料目錄，不要全域強制終止所有Node/PostgreSQL。
+- 保留完整資料目錄及加密金鑰，不刪資料庫來排錯；兩個實驗版本不得共用資料庫。更換checkout位置會改變識別碼，看到空活動可能只是用了另一份資料。
+- WSL是另一套Linux環境，僅提供路線說明、未驗證：使用Linux家目錄中的獨立clone及Linux版Node/pnpm，重新安裝依賴；不要共享Windows的node_modules或資料庫目錄。本次Windows成功不依賴WSL。
+
+### 2026-11-15獨立驗證摘要
+
+驗證程式版本[`9c4067f`](https://github.com/trueroyce/QuizFlow-OpenSpec/commit/9c4067fd24f17bc6da9be963dc0fff9da2e2e0f8)，未修改產品程式。
+
+| 平台／項目 | 證據與界線 |
+|---|---|
+| Windows 11 25H2 x64、Chrome157 | Node24.22.1、pnpm11.25.0；frozen install、build、dev通過；隔離暫存資料 |
+| 三個.xlsx瀏覽器流程 | 單題、題組、移位工作表，教師＋A1/A2＋B1隔離登入；匯入/確認映射/開始/提交/結束取消與確認/下載已操作 |
+| 回填與保密 | 移位格I8/I10正確、原G5未誤寫；非目標內容與來源保留；賽中未暴露他組資料；題組缺答遭拒絕 |
+| 安全停止 | Ctrl+C後5173/3000/55432無殘留服務 |
+| macOS ARM64 | 既有repo證據，本次未重跑 |
+| macOS Intel、WSL、Google流程 | 本次未驗證 |
+
+上述是合成資料的獨立瀏覽器操作，不代表所有需求、實際課堂或人工驗收已通過。既有其他測試紀錄仍依其原日期與範圍閱讀。
 
 ## 匯入、回填與資料限制
 
@@ -33,7 +82,7 @@ pnpm dev
 
 ## 私密資料與資料庫
 
-使用 `embedded-postgres@17.11.0-beta.19` 啟動真實 PostgreSQL **17.11**，目前驗證 macOS ARM64；啟動器為 beta 開發依賴，不作正式部署方案。資料與憑證在同步資料夾外的 `~/.quizflow-local/<識別碼>/`，目錄 0700、設定與教師密碼檔 0600。請保留整個目錄，尤其 `config.json` 的加密金鑰與 `postgres/` 要成對保存。更換 checkout 或 `QF_DATA_DIR` 會使用另一個獨立資料庫。
+使用 `embedded-postgres@17.11.0-beta.19` 啟動真實 PostgreSQL **17.11**，既有macOS ARM64驗證及2026-11-15原生Windows x64驗證見下表；啟動器為 beta 開發依賴，不作正式部署方案。資料與憑證在同步資料夾外的 `~/.quizflow-local/<識別碼>/`，程式設定POSIX目錄0700、設定與教師密碼檔0600；這不等於已驗證Windows ACL隔離。請保留整個目錄，尤其 `config.json` 的加密金鑰與 `postgres/` 要成對保存。更換 checkout 或 `QF_DATA_DIR` 會使用另一個獨立資料庫。
 
 教師與學生 cookie 分開，HttpOnly／SameSite，伺服器保存 token 雜湊。組密碼保存 salted scrypt hash 與供教師顯示的加密副本。API 使用受限 `quizflow_app` 角色，不能覆寫已接受答案；管理角色只用於本機初始化與 migration。HTTP 僅用於 loopback 示範，不宣稱正式 HTTPS 部署安全性。
 
