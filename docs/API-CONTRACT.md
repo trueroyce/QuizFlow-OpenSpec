@@ -80,3 +80,19 @@ GET /api/google/status 只回configured／connected、scope與本機callback／o
 POST /api/google/picker 僅owner教師可取短期access token供官方Picker；不放URL／localStorage。POST /api/google/disconnect 只刪本機refresh credentials與取消未完流程，不冒稱已向Google撤銷grant。範圍僅drive.file；不使用聊天助理connector憑證。所有POST沿用Origin與teacher驗證，來源／輸出另驗activity owner；學生DTO不帶Google檔案資料。
 
 原生操作HTTP200表示有可查證的操作紀錄，UI必須看status；只有verified回url。pending／unknown阻止來源確認與開賽；failed snapshot可重新選取來源建立新意圖。外部copy逾時後以operation appProperties查已存在副本，零個或多個結果均保持unknown，不再盲copy。GET有有限退避；copy/write不盲目自動重送。資料夾須可新增且可檢查非公開權限，沿用其共享，不新建共享。
+
+## 2026-11-17九項增量（相衝突舊敘述由此取代）
+
+每輪仍WAITING→ACTIVE→ENDED。speed結束即公布；correctness結束後等待判定，正式公布後才提供member results及所有正式下載。教師路由id為round id；member的id仍為class根，輪次開始才更新可見內容。
+
+|API|權限／語意|
+|---|---|
+|PUT activities/:id/settings|teacher；WAITING，body mode speed/correctness、showText boolean；Google來源不能啟用題文。|
+|GET activities/:id/rounds|teacher；同班歷史輪次與草稿列表。|
+|POST activities/:id/next-round|teacher；ENDED且published，保留根碼／組別／session；重複請求回既有WAITING草稿id。|
+|PUT activities/:id/judgement|teacher；correctness且ENDED未公布，body submissionId/partId/correct，逐小題，不改原rank。|
+|POST activities/:id/publish|teacher；所有小題結果可確定才原子保存winner，重複安全；後續改判409。|
+|GET activities/:id/join-link|teacher；可達LAN設定才有僅code的URL及本機QR，未設為null+原因。|
+|GET activities/:class/projection|獨立public安全DTO，無管理憑證／組密碼／未公開答案。results=true只有published後才允許；UI必須手動切換。|
+
+POST submissions新增roundId；首輪可省略為相容舊客戶端，第二輪起省略或舊輪409 ROUND_STALE；qid須屬目前released輪。member輪次備課時保持舊結果，不跟隨尚未開始草稿。CSV第1～7欄保留，第8欄判定為對／錯／未判定／不適用；每小題一列，不把列數當有效提交筆數。

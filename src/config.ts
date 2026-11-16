@@ -5,13 +5,18 @@ import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashPassword } from './server/security.js';
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
-export interface Config { dataDir: string; dbPort: number; apiPort: number; webPort: number; dbPassword: string; appPassword: string; encryptionKey: string; teacherOwnerId: string; teacherHash: string }
+export interface Config { joinBaseUrl?:string; lanHost?:string; dataDir: string; dbPort: number; apiPort: number; webPort: number; dbPassword: string; appPassword: string; encryptionKey: string; teacherOwnerId: string; teacherHash: string }
 function port(value: string | undefined, fallback: number): number {
   const result = value === undefined ? fallback : Number(value);
   if (!Number.isInteger(result) || result < 1024 || result > 65535) throw new Error('Invalid local port');
   return result;
 }
 export function loadConfig(): Config {
+  const lanHost=process.env.QF_LAN_HOST,joinBaseUrl=process.env.QF_JOIN_BASE_URL;
+  if(lanHost||joinBaseUrl){
+    if(!lanHost||!joinBaseUrl||!(/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(lanHost))||!/^\d+\.\d+\.\d+\.\d+$/.test(lanHost)||lanHost.split('.').some(x=>Number(x)>255))throw new Error('LAN requires an explicit private IPv4 and join URL');
+    const u=new URL(joinBaseUrl);if(u.protocol!=='http:'||u.hostname!==lanHost||u.port!==String(port(process.env.QF_WEB_PORT,5173))||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw new Error('Join URL must exactly match the private LAN web origin');
+  }
   const id = createHash('sha256').update(projectRoot).digest('hex').slice(0, 12);
   const dataDir = process.env.QF_DATA_DIR ?? join(homedir(), '.quizflow-local', id);
   if (!isAbsolute(dataDir)) throw new Error('QF_DATA_DIR must be absolute');
@@ -33,5 +38,5 @@ export function loadConfig(): Config {
   if (!saved || typeof saved !== 'object' || !('dbPassword' in saved) || typeof saved.dbPassword !== 'string' || !/^[a-f0-9]{64}$/.test(saved.dbPassword)) {
     throw new Error('Local configuration invalid; preserve existing files and restore configuration');
   }
-  return { dataDir, dbPassword: saved.dbPassword, appPassword:saved.appPassword, encryptionKey:saved.encryptionKey, teacherOwnerId:saved.teacherOwnerId, teacherHash:saved.teacherHash, dbPort: port(process.env.QF_DB_PORT, 55432), apiPort: port(process.env.QF_API_PORT, 3000), webPort: port(process.env.QF_WEB_PORT, 5173) };
+  return { joinBaseUrl,lanHost, dataDir, dbPassword: saved.dbPassword, appPassword:saved.appPassword, encryptionKey:saved.encryptionKey, teacherOwnerId:saved.teacherOwnerId, teacherHash:saved.teacherHash, dbPort: port(process.env.QF_DB_PORT, 55432), apiPort: port(process.env.QF_API_PORT, 3000), webPort: port(process.env.QF_WEB_PORT, 5173) };
 }

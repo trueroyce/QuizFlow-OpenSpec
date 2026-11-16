@@ -4,7 +4,7 @@ import { zipSync } from 'fflate';
 import { randomUUID } from 'node:crypto';
 import { posix } from 'node:path';
 import { AppError, requireValue, developmentLimits as limits, digest } from './security.js';
-export interface Part { id:string; label:string; sheet:string; target:string; merge?:string; }
+export interface Part { id:string; label:string; sheet:string; target:string; merge?:string; prompt?:string; }
 export interface Question {id:string;label:string;parts:Part[];enabled:boolean;}
 export interface SheetPreview {name:string;columns:number;rows:{number:number;cells:{address:string;text:string;colSpan?:number;rowSpan?:number;covered?:boolean}[]}[];allowedTargets:string[];}
 export interface Plan {questions:Question[];sheets:SheetPreview[];warnings:string[];}
@@ -39,12 +39,12 @@ export async function parseWorkbook(buffer:Buffer):Promise<Plan> {
  const {workbook}=await load(buffer);const plan:Plan={questions:[],sheets:[],warnings:[]};
  for(const sheet of workbook.worksheets){
   const preview:SheetPreview={name:sheet.name,columns:Math.min(sheet.columnCount,40),rows:[],allowedTargets:[]};
-  let numberColumn=0,answerColumn=0,answerEnd=0,current:Question|undefined,questionAnchor=0;
+  let numberColumn=0,questionColumn=0,answerColumn=0,answerEnd=0,current:Question|undefined,questionAnchor=0;
   sheet.eachRow((row,rowNumber)=>{
    const anchors:ExcelJS.Cell[]=[];row.eachCell(cell=>{if(!cell.isMerged||cell.address===cell.master.address)anchors.push(cell);});
    const numberHeader=anchors.find(c=>/^(題號|題目編號|question\s*(?:no\.?|number)|#)$/i.test(text(c.value).trim()));
    const answerHeader=anchors.find(c=>/^(作答|答案|填答|answer(?:s)?)$/i.test(text(c.value).trim()));
-   if(numberHeader&&answerHeader){numberColumn=Number(numberHeader.col);answerColumn=Number(answerHeader.col);const merge=mergeFor(sheet,answerHeader.address);answerEnd=merge?Number(sheet.getCell(merge.split(':')[1]).col):answerColumn;current=undefined;}
+   if(numberHeader&&answerHeader){questionColumn=Number(anchors.find(c=>/^(題目|題幹|問題|題目內容|題目敘述|question(?:\s*text)?|prompt)$/i.test(text(c.value).trim()))?.col??0);numberColumn=Number(numberHeader.col);answerColumn=Number(answerHeader.col);const merge=mergeFor(sheet,answerHeader.address);answerEnd=merge?Number(sheet.getCell(merge.split(':')[1]).col):answerColumn;current=undefined;}
    if(anchors.some(c=>text(c.value)!==''))preview.rows.push({number:rowNumber,cells:Array.from({length:Math.min(sheet.columnCount,40)},(_,i)=>{const c=row.getCell(i+1);const merged=mergeFor(sheet,c.address);const [from,to]=merged?merged.split(':').map(a=>sheet.getCell(a)):[c,c];return {address:c.address,text:c.isMerged&&c.address!==c.master.address?'':text(c.value),covered:c.isMerged&&c.address!==c.master.address,colSpan:Number(to.col)-Number(from.col)+1,rowSpan:Number(to.row)-Number(from.row)+1};})});
    if(!numberColumn||numberHeader||!answerColumn)return;
    const cell=row.getCell(numberColumn);const label=text(cell.value).trim();
@@ -59,7 +59,8 @@ export async function parseWorkbook(buffer:Buffer):Promise<Plan> {
    const candidates:string[]=[];
    for(let col=start;col<=answerEnd;col++){const c=row.getCell(col).master;if(Number(c.col)<start||!blank(c))continue;if(!candidates.includes(c.address))candidates.push(c.address);}
    preview.allowedTargets.push(...candidates.filter(x=>!preview.allowedTargets.includes(x)));
-   const target=candidates[0]??'';current.parts.push({id:randomUUID(),label:partMarker?partMarker[1]:String(current.parts.length+1),sheet:sheet.name,target,merge:target?mergeFor(sheet,target):undefined});
+   const promptCell=questionColumn>numberColumn&&questionColumn<answerColumn?row.getCell(questionColumn).master:undefined;const prompt=promptCell&&!promptCell.formula&&Number(promptCell.row)===rowNumber?text(promptCell.value).trim().slice(0,4000):'';
+   const target=candidates[0]??'';current.parts.push({prompt:prompt||undefined,id:randomUUID(),label:partMarker?partMarker[1]:String(current.parts.length+1),sheet:sheet.name,target,merge:target?mergeFor(sheet,target):undefined});
    if(!target)plan.warnings.push(`${sheet.name} 第 ${current.label} 題答案區含既有內容或公式，需校正`);
   });
   if(preview.rows.length)plan.sheets.push(preview);
