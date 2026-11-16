@@ -1,0 +1,16 @@
+$ tsc --noEmit && vite build
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 21 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/web/index.html                       0.42 kB │ gzip:  0.28 kB
+dist/web/projection.html                  0.44 kB │ gzip:  0.31 kB
+dist/web/assets/style-zfwy6lBe.css       20.94 kB │ gzip:  5.54 kB
+dist/web/assets/projection-Byzg2WvW.js    0.25 kB │ gzip:  0.21 kB
+dist/web/assets/main-B3dH5hyI.js         36.50 kB │ gzip: 11.73 kB
+dist/web/assets/style-G-_ITjDs.js       232.04 kB │ gzip: 73.52 kB
+
+✓ built in 59ms
+$ openspec validate build-quizflow-v1 --strict --no-interactive
+Change 'build-quizflow-v1' is valid

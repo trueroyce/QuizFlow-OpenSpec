@@ -1,4 +1,15 @@
-# 目前交付狀態｜2026-11-07 Asia/Taipei
+# 目前交付狀態｜2026-11-17 Asia/Taipei
+
+本輪九項功能已實作並完成開發驗證：題文／CSV／QR設定與投影／正確性判定公布／統計回顧／同班多輪／草稿。固定產品commit bb3c9fc9d6db71ea12716d1271c09936fa7aaf7c，81/81自動測試、build、OpenSpec strict及文件22/22通過；[本輪證據](verification/NINE-ITEMS-2026-11-17.md)、[交接](NINE-ITEMS-HANDOFF.md)、[逐項追溯](NINE-ITEMS-TRACEABILITY.csv)。
+
+本輪UI測試使用隔離5174/3001/55433及合成資料；5173由另一checkout執行，未停止或修改其資料。QR程式與URL自動測試通過，但實體手機／目標網路BLOCKED；教室後排、Windows本輪、真實Google本輪與新同學獨立V&V未做。開發PR不是全數課程驗收，沒有代簽他人貢獻。
+
+- 共同限制：PROPOSED。數值核定仍待兩組；Royce確認本輪.xlsx與完成副本可用，EXT-01／02移出本輪阻擋，EXT-03仍無新證據。
+- 分支work/annie-nine-items，起點main00172f9。沿用build-quizflow-v1，歷史任務保留；本輪9.1～9.10開發完成，9.11手機／投影與9.12獨立V&V保留。未Sync／Archive、merge、部署或提交課程。
+- 本輪去敏協作素材放在指定雲端的Codex_OpenSpec子資料夾，包含真實摘錄摘要、規格／程式／測試對照、共同測資候選hash、操作交接與已知限制；不含憑證或真學生資料。
+
+以下為11/7歷史版本紀錄，不代表本輪新驗收：
+
 
 - 本機核心流程可用：教師建立活動／組別，Excel或原生Google Sheets匯入、動態預覽／校正、確認、全題開賽、同組多裝置首答、兩組監看、結束、結果及CSV。含題組與勝出／參與摘要。
 - Google帳號已由本人授權，configured=true、connected=true，僅drive.file。產品Picker選取受控副本後，真實Google單題6/6、題組4/6都完成正式兩組winner→completed→整本讀回；原件與snapshot前後不變。公式開頭、前導零、Unicode、換行及1800字保持字串。

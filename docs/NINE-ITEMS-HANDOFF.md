@@ -32,7 +32,7 @@
 
 ## 共用測資與人工V0～V3
 
-固定檔案在tests/fixtures：official-single.xlsx、official-grouped.xlsx、shifted.xlsx、missing-text.xlsx；完整hash在[追溯表](NINE-ITEMS-TRACEABILITY.csv)及驗證紀錄。shifted為題組移3列2欄改tab，預期J8/J9/J11/J12/I14/I16；這些是測試oracle，產品沒有硬編。重產工具tools/build-nine-fixtures.ts供追溯，測試應沿用已提交位元組，不各自重產同名檔。
+本輪候選共用檔案在tests/fixtures（跨Repo位元組配對仍待整合者確認）：official-single.xlsx、official-grouped.xlsx、shifted.xlsx、missing-text.xlsx；完整hash在[追溯表](NINE-ITEMS-TRACEABILITY.csv)及驗證紀錄。shifted為題組移3列2欄改tab，預期J8/J9/J11/J12/I14/I16；這些是測試oracle，產品沒有硬編。重產工具tools/build-nine-fixtures.ts供追溯，測試應沿用已提交位元組，不各自重產同名檔。
 
 1. V0：教師、同組A1/A2、另一組B1隔離session。speed，題文off/on使用相同資料／提交順序；A1先、A2重送、B後交，A2不能覆蓋、B仍有效。結束後回填只A，CSV含A/B。
 2. V1：correctness題組A先對／錯、B後對／對；先判B第2小題對但A未判時不能公布。A第1對、第2錯後，A/B各勝出1格，後順位可未判。另試全錯、部分小題有winner、零提交、公布後改判拒絕。

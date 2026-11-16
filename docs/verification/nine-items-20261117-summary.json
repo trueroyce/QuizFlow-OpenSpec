@@ -1,0 +1,52 @@
+{
+  "testedCommit": "bb3c9fc9d6db71ea12716d1271c09936fa7aaf7c",
+  "recordedAt": "2026-11-17T04:19:05+08:00",
+  "baselineCommit": "00172f9",
+  "branch": "work/annie-nine-items",
+  "automated": {
+    "tests": 81,
+    "pass": 81,
+    "fail": 0,
+    "skip": 0
+  },
+  "fixtureSHA256": {
+    "official-single.xlsx": "be4d9e89392d3ae089c66f86536130dd2904c00aad7346c54a4b65613bf6e788",
+    "official-grouped.xlsx": "931a5a5abf15d44ec1bce1eaebb06d5e082783d7baac70c1cd61dda3c23c7b2c",
+    "shifted.xlsx": "0084254f5f3be7a02772bf249957b42c6367f3979130153d9f99a74d2b88c4c9",
+    "missing-text.xlsx": "c8703dba374212ace182002b5275547acda368cd3b7c6a24ec89654f5a4d8490"
+  },
+  "developerUI": {
+    "teacherAndTwoIsolatedGroupBrowsers": true,
+    "mappingActuallySwappedSavedReloadedAndRestored": true,
+    "settingsPersisted": true,
+    "studentTextMatchedSubparts": true,
+    "wrongPasswordRejected": true,
+    "pendingEarlierAnswerBlocksPublication": true,
+    "splitWinnersOneEach": true,
+    "projectionManualReveal": true,
+    "sameLoginAcrossTwoRounds": true,
+    "studentKeepsOldResultsDuringPreparation": true,
+    "roundStartClearsOldProjectionResults": true,
+    "unsavedSettingsDisablesStart": true,
+    "thirdDraftPrepared": true
+  },
+  "environment": {
+    "platform": "macOS ARM64",
+    "node": "24.22.1",
+    "pnpm": "11.25.0",
+    "postgresql": "17.11",
+    "webPort": 5174,
+    "apiPort": 3001,
+    "dbPort": 55433,
+    "syntheticIsolation": true,
+    "original5173ServiceNotStopped": true,
+    "LANEnabled": false
+  },
+  "notRunOrBlocked": {
+    "physicalPhone": "BLOCKED: no physical scan / holder-approved reachable LAN session",
+    "realClassroomProjection": "NOT_RUN",
+    "independentTwoRepoVV": "NOT_RUN",
+    "WindowsThisIncrement": "NOT_RUN",
+    "liveGoogleThisIncrement": "NOT_RUN; mock regression27 passed, historical live evidence remains separate"
+  }
+}
