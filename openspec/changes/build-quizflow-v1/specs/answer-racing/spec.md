@@ -93,3 +93,11 @@
 - **WHEN** 分別控制提交先進權威序列、結束先進權威序列兩種交錯
 - **THEN** 前者提交計入，後者拒絕；可用稽核序號證明所有有效提交在end之前，ENDED後數量不增
 
+
+### Requirement: QF-B05 人工正確性與公布
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B05 角色與邊界驗證
+- **GIVEN** A先對錯、B後對對，較早小題未判
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 不能跳過未判；小題分別winner，公布後鎖定；speed保持原rank1整題。

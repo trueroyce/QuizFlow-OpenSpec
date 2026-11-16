@@ -121,3 +121,19 @@
 - **WHEN** 嘗試匯入或匯出
 - **THEN** 提供明確失敗，不宣稱成功、不送出錯位或半成品，既有有效活動資料不被破壞
 
+
+### Requirement: QF-B01 xlsx題文開關與預覽
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B01 角色與邊界驗證
+- **GIVEN** 來源欄位動態移動及缺文字
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 預設不回題文；開啟才回正確part prompt，nativeGoogle與缺文字維持題號。
+
+### Requirement: QF-B09 手動草稿續做
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B09 角色與邊界驗證
+- **GIVEN** 校正／模式／題文修改、存檔成功或失敗、重開
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 成功才顯示已儲存，dirty可辨識，下一輪草稿不改上一輪結果。

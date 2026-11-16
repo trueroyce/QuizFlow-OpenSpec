@@ -61,3 +61,11 @@
 - **WHEN** 舊頁面或離線queue直接送出新答案
 - **THEN** 後端拒絕ACTIVITY_ENDED，不新增答案、rank或有效事件；UI更新結束狀態
 
+
+### Requirement: QF-B08 同班多輪次
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B08 角色與邊界驗證
+- **GIVEN** 上一輪已公布、教師備課及舊頁重送
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 根組別／碼／session不變，released開始才切學生，舊輪409且歷史來源／結果／匯出不變。

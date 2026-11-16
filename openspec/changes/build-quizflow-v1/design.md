@@ -182,3 +182,14 @@ Google Drive只存程式碼；執行資料與開發DB設定置於使用者本機
 ## 進階驗證補強（2026-11-07）
 
 `tests/advanced.test.ts` 使用全新PG資料目錄、多連線活動鎖barrier、測試DB專用故障trigger與本機HTTP代理；不新增正式故障API。`src/web/client-api.ts` 將傳輸中斷（含收到headers後body截斷）統一為UNKNOWN，StudentQuestions保存待查證題號並在scoped snapshot恢復後更新訊息，不自動補送。匯入於昂貴處理前驗owner。UI學生入口使用當前埠。測試時鐘僅以隔離DB timestamps調整；p95測量為ack-to-API-snapshot，仍需另做完整瀏覽器commit-to-render驗收。
+
+## 九項更新設計｜2026-11-17
+
+- 班級與輪次：activities保留既有row作第一輪及class_id根；下一輪新activities row，round_number遞增。組別與member sessions永遠屬根活動，不複製密碼。每輪來源／questions／submissions／Google操作各有activity id，唯一提交約束仍在輪次內。會員查最後released輪次，教師可編輯尚未released的WAITING草稿；開始新輪才發布切換。
+- 交易：提交、開始、結束、判定、公布及建立下一輪按class根→round順序鎖定；提交顯式roundId，第一輪省略僅為舊API相容，之後缺省或舊輪409。歷史結果與下載用明確round id，不讀最新草稿。
+- 模式與權限：預設speed；WAITING可改mode/showText，ACTIVE後資料庫及API鎖定。correctness在ENDED後才可逐submission/part判對錯；unjudged保留。依rank掃描，遇首個未判即未確定；首個對且前面全錯才勝出；全錯或無提交可確定無winner。公布原子保存winner快照，之後判定／快照不可變。speed結束即公布，相同舊行為。
+- 同一結果來源：outcomes模組供snapshot、CSV勝出欄、Excel答案集合、Google nativeWrites、summary與review共用。correctness公布前所有正式下載拒絕；member DTO只own/等待，不含教師判定／候選winner；projection獨立安全DTO，公布後也必須手動切結果。
+- 題文：parser在動態題號與答案欄之間找同列非公式文字，Part.prompt唯讀，validateMapping不接受覆寫prompt。只.xlsx且showText=true才進member DTO；nativeGoogle關閉題文。官方題組只顯示各小題提示。
+- 草稿：既有mapping-draft保存；mode/showText獨立手動保存。客戶端比較saved與draft，只在HTTP成功後顯示已儲存；失敗保留dirty，重開從伺服器讀回。
+- QR：本機產生QR，只有配置有效私網joinBaseUrl才提供手機連結。URL只code，無組密碼／token；預設loopback與嚴格Origin不變。LAN需明確opt-in私網IP，僅Web端口透過Vite代理連本機API；DB/API不對LAN監聽，不改防火牆，不用公開tunnel。未啟用時提示手動加入，手機及教室後排V&V分開列BLOCKED/NOT_RUN。
+- 遷移：005新增class_id、round_number、mode、show_text、published、released與judgements，既有ENDED速度輪設published，資料及Googlecredentials不動。保留accepted submission不可變；只將group FK由round/group組合改為根組別id，應用層與FK共同核對class，禁止跨班。

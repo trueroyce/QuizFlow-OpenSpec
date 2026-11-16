@@ -90,3 +90,27 @@
 - **WHEN** 播放、略過、減少動態偏好或直接操作匯出
 - **THEN** 都能立即讀結果和操作，不因動畫改rank或阻擋功能
 
+
+### Requirement: QF-B02 獨立CSV
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B02 角色與邊界驗證
+- **GIVEN** 兩組同題有效提交，含錯誤／未判與引號換行
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 每小題一列，保留原rank／judgement／winner，和完成版分離且歷史可下載。
+
+### Requirement: QF-B06 匯出統計
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B06 角色與邊界驗證
+- **GIVEN** 零提交／全錯／部分小題winner
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 統計與真實回填集合共用結果，不把pending當無winner。
+
+### Requirement: QF-B07 按題回顧
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B07 角色與邊界驗證
+- **GIVEN** 5組提交只判2組或題組某part未全判
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 分類數正確；只全判且分母非零顯示accuracy，speed不顯示。

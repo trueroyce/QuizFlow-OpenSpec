@@ -90,3 +90,16 @@
 ### 真實Google驗收更新（2026-11-07）
 
 本人grant完成。產品Picker、單題／題組兩組實際winner及completed、移位多表、真實copy/write後回覆遺失查證已執行；原件／snapshot保護與全本fingerprint讀回通過。修正原生活動不可下載僅供parser的Excel中介檔，改導向Google完成版。詳docs/verification/GOOGLE-LIVE-2026-11-07.md。完整失權／429／篡改矩陣、人工開表簽核仍待補，3.6／5.1／7.4／8.1不勾滿，EXT與共同核定不自行關閉。
+
+## 9. 九項更新｜使用者2026-11-17授權
+
+- [ ] 9.1 QF-B01 xlsx題文開關與預覽；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.2 QF-B02 獨立CSV；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.3 QF-B03 手機QR及加入連結；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.4 QF-B04 獨立安全投影；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.5 QF-B05 人工正確性與公布；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.6 QF-B06 匯出統計；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.7 QF-B07 按題回顧；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.8 QF-B08 同班多輪次；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.9 QF-B09 手動草稿續做；驗證：上述capability scenario、tests/nine-items.test.ts及操作證據；獨立V&V另列，不冒填。
+- [ ] 9.10 全九項固定commit開發回歸、手冊與去敏報告；驗證：check/test/build/OpenSpec strict/document checks及V0～V3實際證據，手機／獨立V&V未跑如實列出。
