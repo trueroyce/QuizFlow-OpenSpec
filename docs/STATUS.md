@@ -1,5 +1,7 @@
 # 目前交付狀態｜2026-11-17 Asia/Taipei
 
+續測：固定產品b1f3536，新增代理實際HTTP／Upgrade／中斷復原測試，發現並修正截斷回應懸掛；完整88/88、build與OpenSpec strict通過。見[續測證據](verification/NINE-ITEMS-FOLLOWUP-2026-11-17.md)。實體手機與教室／獨立V&V狀態不變。
+
 本輪九項功能已實作並完成開發驗證：題文／CSV／QR設定與投影／正確性判定公布／統計回顧／同班多輪／草稿。固定產品commit bb3c9fc9d6db71ea12716d1271c09936fa7aaf7c，81/81自動測試、build、OpenSpec strict及文件22/22通過；[本輪證據](verification/NINE-ITEMS-2026-11-17.md)、[交接](NINE-ITEMS-HANDOFF.md)、[逐項追溯](NINE-ITEMS-TRACEABILITY.csv)。
 
 本輪UI測試使用隔離5174/3001/55433及合成資料；5173由另一checkout執行，未停止或修改其資料。QR程式與URL自動測試通過，但實體手機／目標網路BLOCKED；教室後排、Windows本輪、真實Google本輪與新同學獨立V&V未做。開發PR不是全數課程驗收，沒有代簽他人貢獻。
