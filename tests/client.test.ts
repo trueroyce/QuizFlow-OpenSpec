@@ -17,3 +17,31 @@ test('development HTTP serves the client transport module as JavaScript, outside
  const vite=await createServer({configFile:join(projectRoot,'vite.config.ts'),server:{host:'127.0.0.1',port:0,strictPort:false}});
  try{await vite.listen();const address=vite.httpServer!.address() as {port:number};const base=`http://127.0.0.1:${address.port}`;const response=await fetch(base+'/main.tsx');assert.equal(response.status,200);const main=await response.text();const transport=main.match(/from\s*["']([^"']*\/client-api\.ts(?:\?[^"']*)?)["']/);assert.ok(transport,'Actual development entry must load the transport module outside /api proxy paths');const module=await fetch(new URL(transport[1],base));assert.equal(module.status,200);assert.match(module.headers.get('content-type')??'',/(javascript|ecmascript)/);assert.ok((await module.text()).includes('UNKNOWN'));const projection=await fetch(base+'/projection.html?activity=synthetic-class');assert.equal(projection.status,200);const html=await projection.text();assert.ok(html.includes('/projection.tsx'));assert.ok(!html.includes('/main.tsx'));const entry=await fetch(base+'/projection.tsx');assert.equal(entry.status,200);const js=await entry.text();assert.ok(js.includes('Projection'));assert.ok(!js.includes('jsxDEV(App'));}finally{await vite.close();}
 });
+
+test('manual projection reveal discards a delayed old-round response after a new round starts',async()=>{
+ const {canRevealProjectionResult,projectionResultGate}=await import('../src/web/projection-state.js');
+ const gate=projectionResultGate();
+ const old={roundId:'synthetic-round-1',phase:'ENDED',published:true};
+ gate.update(old);
+ const ticket=gate.begin();
+ assert.ok(ticket);
+ assert.equal(gate.update({...old}),false,'ordinary poll keeps an in-flight reveal valid');
+ assert.equal(gate.accepts(ticket,{roundId:old.roundId}),true);
+ const next={roundId:'synthetic-round-2',phase:'ACTIVE',published:false};
+ let finish!:(result:{roundId:string})=>void;
+ const later=new Promise<{roundId:string}>(resolve=>{finish=resolve;}).then(result=>gate.accepts(ticket,result));
+ gate.update(next);
+ finish({roundId:old.roundId});
+ assert.equal(await later,false);
+ assert.equal(canRevealProjectionResult(next,old),false);
+ assert.equal(gate.begin(),null);
+ const ended={...next,phase:'ENDED',published:true};
+ gate.update(ended);
+ assert.equal(canRevealProjectionResult(ended,old),false);
+ const run=gate.begin();
+ assert.ok(run);
+ assert.equal(gate.accepts(run,old),false);
+ assert.equal(gate.accepts(run,ended),true);
+ gate.update(null);
+ assert.equal(gate.accepts(run,ended),false,'unmount or activity change invalidates the request');
+});

@@ -193,3 +193,7 @@ Google Drive只存程式碼；執行資料與開發DB設定置於使用者本機
 - 草稿：既有mapping-draft保存；mode/showText獨立手動保存。客戶端比較saved與draft，只在HTTP成功後顯示已儲存；失敗保留dirty，重開從伺服器讀回。
 - QR：本機產生QR，只有配置有效私網joinBaseUrl才提供手機連結。URL只code，無組密碼／token；預設loopback與嚴格Origin不變。LAN需明確opt-in私網IP，僅Web端口透過Vite代理連本機API；DB/API不對LAN監聽，不改防火牆，不用公開tunnel。未啟用時提示手動加入，手機及教室後排V&V分開列BLOCKED/NOT_RUN。
 - 遷移：005新增class_id、round_number、mode、show_text、published、released與judgements，既有ENDED速度輪設published，資料及Googlecredentials不動。保留accepted submission不可變；只將group FK由round/group組合改為根組別id，應用層與FK共同核對class，禁止跨班。
+
+## 2026-11-21 收尾修正
+
+投影端一次只輪詢一個狀態請求，手動揭曉綁定目前輪次與請求版本；輪次或公開狀態變更即清除，延遲回覆不能通過請求閘門，渲染也需目前輪已結束且公布、結果輪次相符。教師端LAN加入連結保持與QR一致；剪貼簿不可用時聚焦並選取唯讀連結，提示手動複製。線上Google Sheets為課程要求，.xlsx是fallback；不變更原生完成副本寫入目標，原件回填的外部認定未決。

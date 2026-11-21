@@ -25,8 +25,12 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
   process.env.QF_DATA_DIR = dir;
   process.env.QF_DB_PORT = String(await freePort());
   const config = loadConfig();
-  assert.equal((await stat(join(dir, 'config.json'))).mode & 0o777, 0o600);
-  assert.equal((await stat(dir)).mode & 0o777, 0o700);
+  // POSIX mode bits cannot validate Windows ACLs; keep the same startup,
+  // private-output, database and restart checks on both platforms.
+  if (process.platform !== 'win32') {
+    assert.equal((await stat(join(dir, 'config.json'))).mode & 0o777, 0o600);
+    assert.equal((await stat(dir)).mode & 0o777, 0o700);
+  }
   assert.equal(loadConfig().dbPassword, config.dbPassword);
   let database = await startDatabase(config);
   try {
@@ -70,7 +74,10 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
   console.log('Synthetic test database preserved under temporary directory; no classroom data used.');
 });
 
-test('Ctrl+C shuts down the dev process group without dumping connection details', { timeout: 45000 }, async () => {
+test('Ctrl+C shuts down the dev process group without dumping connection details', {
+  timeout: 45000,
+  skip: process.platform === 'win32' ? 'Negative-PID POSIX process-group signals are not supported on Windows' : false,
+}, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'qf-dev-stop-'));
   const apiPort = await freePort();
   const dbPort = await freePort();

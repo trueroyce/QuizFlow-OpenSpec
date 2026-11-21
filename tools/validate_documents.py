@@ -141,7 +141,7 @@ def main():
     decs = set(re.findall(r'\| (DEC-\d{3}) \|', read('common/DECISIONS.md')))
     check('confirmed DEC IDs match baseline', decs == {f'DEC-{n:03}' for n in range(1, counts['decisions']+1)})
     files = manifest['common_files']
-    check('common file identities match manifest', set(files) == {str(p.relative_to(ROOT)) for p in (ROOT/'common').glob('*.md')} and all(safe_file(ROOT, path) and hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == sha for path, sha in files.items()))
+    check('common file identities match manifest', set(files) == {p.relative_to(ROOT).as_posix() for p in (ROOT/'common').glob('*.md')} and all(safe_file(ROOT, path) and hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == sha for path, sha in files.items()))
     if args.peer:
         peer = args.peer.resolve()
         check('peer common files are byte-identical', peer.is_dir() and {p.name for p in (peer/'common').glob('*.md')} == {Path(k).name for k in files} and all((peer/k).is_file() and (peer/k).read_bytes() == (ROOT/k).read_bytes() for k in files))
