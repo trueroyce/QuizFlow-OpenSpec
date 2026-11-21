@@ -1,14 +1,15 @@
 schema: spec-driven
 context: |
   QuizFlow is an independent OpenSpec implementation of the class team-answer competition.
+  Current amendment: common/NINE-ITEMS-2026-11-16.md supersedes conflicting historical rules for QF-B01 through QF-B09.
   Normative baseline: common/CURRENT-FRD.md v1.3 including sections 15 and 16.
   Preserve DEC-001 through DEC-010, all 47 FR IDs, and common P1 targets.
-  Fastest valid submission is not correctness. No automatic grading.
-  WAITING -> ACTIVE -> ENDED is irreversible. Server authority determines ordering.
-  Protect teacher actions and hide other groups' answers, progress, and rank before ENDED.
+  Speed mode retains fastest valid submission; correctness mode is manual after collection. No automatic grading.
+  Each round WAITING -> ACTIVE -> ENDED is irreversible. New rounds preserve class groups and sessions. Server authority determines ordering.
+  Protect teacher actions and hide other groups answers, progress, and rank until publication.
   Parse workbook layouts dynamically; confirm and freeze mapping; preserve the original.
-  Sheets/xlsx compliance, original-copy interpretation, deadline timezone and form remain unresolved.
-  This package currently contains planning documents only. Do not implement until an explicit implementation instruction is received and required review gates are satisfied.
+  Royce confirmed xlsx and completed copies in the amendment; deadline timezone and form remain unresolved.
+  Existing product is implemented. The user authorized the nine-item increment on 2026-11-17.
   Repository creation, publication, and other external actions require their own applicable authorization. Claim tests passed only when actual execution evidence supports it.
 rules:
   proposal:

@@ -1,0 +1,103 @@
+$ tsx --test tests/environment.test.ts tests/product.test.ts tests/advanced.test.ts tests/client.test.ts tests/google.test.ts tests/nine-items.test.ts
+▶ advanced real-PostgreSQL adversarial and load regressions
+  ✔ H01: 100 fresh-activity A1/A2 lock races, alternate queue order and safe retries (11325.254208ms)
+  ✔ H02: 50 fresh 20-group races, late 20th rank and independent q2, forged clocks ignored (38985.217042ms)
+  ✔ H18: join/end both lock orders after password validation; cookie only on committed join (158.960417ms)
+  ✔ H04/H06: post-insert transaction failure rolls back answers, event and sequence before retry/end (75.57125ms)
+  ✔ draft boundaries: all ECMAScript whitespace, Unicode 2000/2001 and preserved rawText (93.892208ms)
+  ✔ draft rate limits: rolling9/10/11, simulated59/60seconds, per-group isolation and spoof resistance (273.672459ms)
+  ✔ draft session idle8h/absolute24h before/after, teacher and member, expiry cannot create submissions (198.432916ms)
+  ✔ H07: role/owner matrix and rejected requests leave activity, source and submissions unchanged (200.909792ms)
+  ✔ H08: WAITING/ACTIVE no interference, no cache counters, concurrent end never yields ACTIVE results (126.817834ms)
+  ✔ H13: mapping edit/start two ordered barriers invalidate old confirmation or freeze it (126.848083ms)
+  ✔ H05 transport: discard committed response, pre-commit disconnect, safe recovery in ACTIVE and ENDED (223.84575ms)
+  ✔ load observation: teacher + 20 groups x 2 API contexts, 100 changes and 300 scoped observations (2656.313125ms)
+✔ advanced real-PostgreSQL adversarial and load regressions (55709.548708ms)
+ℹ H01: 100/100 rounds; alternating A1/A2 first lock waiter; seed=20261107; each retained 1 submission, rank1 and immutable rawText.
+ℹ H02: 50/50 rounds × 20 groups; 1100 accepted rows; q1 ranks1..20, q2 ranks1..2; synthetic date headers never affected authority.
+ℹ Time boundaries advanced using isolated DB timestamps; no wall-clock sleep or production clock changes. Values remain PROPOSED, not joint-approved.
+ℹ 41 real HTTP polling contexts / 100 writes / 300 scoped observations: ack-to-snapshot p95=756.4ms, max=768.6ms. API proxy measurement, not 40 browser windows or exact commit-to-render SLO.
+▶ client transport classifies incomplete responses as unknown, never as accepted
+  ✔ socket closed before headers (10.406375ms)
+  ✔ body stream fails after HTTP200 headers (0.923833ms)
+  ✔ malformed proxy body cannot become a success (0.567042ms)
+  ✔ known rejection and fully received acceptance retain server meaning (0.822125ms)
+✔ client transport classifies incomplete responses as unknown, never as accepted (13.367375ms)
+✔ development HTTP serves the client transport module as JavaScript, outside the API proxy (366.195167ms)
+PostgreSQL version: 17.11
+Synthetic test database preserved under temporary directory; no classroom data used.
+✔ local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration (1269.806583ms)
+✔ Ctrl+C shuts down the dev process group without dumping connection details (1297.740334ms)
+▶ native Google model and mapping preserve all tabs, values and target-only string writes
+  ✔ same parser handles official6/6 and4/6 without fixed production coordinates (53.569917ms)
+  ✔ fingerprint includes unanswered target values, non-target format/formula and dimensions (2.931292ms)
+  ✔ guard prevents original/snapshot writes and non-anchor merge targets (0.592667ms)
+  ✔ unsupported objects are rejected instead of claiming fidelity (0.136167ms)
+✔ native Google model and mapping preserve all tabs, values and target-only string writes (130.878292ms)
+▶ Google OAuth and native product routes with real PostgreSQL, simulated Google transport
+  ✔ teacher-only setup, configured redirect, no plaintext client secret or token in DB/status (6.888875ms)
+  ✔ PKCE/state, callback session binding, single use and exact least scope (17.407208ms)
+  ✔ expired bound teacher session cannot authorize Google (2.57ms)
+  ✔ invalid access-token lifetime is rejected before persistence (0.229166ms)
+  ✔ real product flow import creates whole frozen snapshot and blocks student Google endpoints (101.200875ms)
+  ✔ Google activity routes enforce owner, member role and Origin before remote work (41.408209ms)
+  ✔ concurrent identical import intent copies once; reused intent with changed source rejects (71.101417ms)
+  ✔ copy503 after side effect and ambiguous lookup never create a second copy (68.06525ms)
+  ✔ source copy response lost: pending blocks start/replace, recheck finds one copy without duplicating (86.225666ms)
+  ✔ unanswered targets and original changes cannot leak into completed snapshot; write-response loss verifies by readback (25.175666ms)
+  ✔ snapshot tampering and completed non-target changes stop verification (11.974125ms)
+  ✔ public output folder, permission failure and expired OAuth state never report success (100.583667ms)
+  ✔ grouped two-group product winners stay atomic and copy changed sheet IDs safely (127.694917ms)
+  ✔ definite copy429 can retry safely; missing lost copy never blindly copies again (112.61875ms)
+  ✔ bounded GET429 retry does not expand scopes or mutate any file (104.378167ms)
+  ✔ replacing a native source with Excel restores Excel output and rejects stale Google output (103.479083ms)
+  ✔ native correctness winners split by part and classroom next round preserves old Google output (215.626459ms)
+  ✔ cancel during OAuth token exchange cannot restore a disconnected connection (5.097583ms)
+  ✔ overscoped grant is rejected; stale refresh cannot resurrect a disconnected account (7.240083ms)
+  ✔ Google refresh credentials remain encrypted and disconnect is local, no shared credentials reused (7.140625ms)
+  ✔ teacher logout succeeds with pending OAuth and cancels callback session binding (2.199958ms)
+✔ Google OAuth and native product routes with real PostgreSQL, simulated Google transport (2273.582ms)
+✔ B01 dynamic source text is paired to subparts, shifted and missing-text fixtures (168.519208ms)
+✔ B06/B07 zero submissions and partial judging never invent accuracy or winners (0.564875ms)
+▶ nine-item integration: classroom rounds, judgement publication, CSV, export and projection
+  ✔ B01 off/on DTO and B09 persisted mapping/settings, student cannot change settings (328.694417ms)
+  ✔ B02 speed retains atomic first answer and separate all-valid CSV (43.254667ms)
+  ✔ B08 pending next round preserves classroom credentials, member view and historical exports (36.505042ms)
+  ✔ B05 before publication all member/results/projection/download routes stay private (17.374584ms)
+  ✔ B05 B06 B07 part-specific winners, blocked earlier unjudged, all-wrong and partial accuracy (31.635542ms)
+  ✔ B02 B06 actual per-part Excel values, CSV judgement/unjudged and history retention (39.172584ms)
+  ✔ B03 B04 safe public projection and explicit LAN-only join URL configuration (18.570625ms)
+  ✔ B01 identical off/on submissions preserve rank and every completed workbook entry (262.63975ms)
+  ✔ B05 publish versus correction has both authoritative lock orders, no unlocked result (321.829584ms)
+  ✔ B08 restart retains members, publication and old-round downloads (123.859833ms)
+✔ nine-item integration: classroom rounds, judgement publication, CSV, export and projection (2213.030625ms)
+✔ B08 non-destructive 004 to 005 migration preserves legacy source, submissions, sessions and encrypted Google grant (603.069542ms)
+▶ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export
+  ✔ official single 6/6 and grouped 4/6, marker cells are not answer targets (1.110833ms)
+  ✔ row/column shifts and renamed sheet use newly detected addresses (38.994791ms)
+  ✔ unseen question count and header location are parsed from structure (23.322834ms)
+  ✔ overlap, out of bounds, non-answer and formula targets reject (46.831666ms)
+  ✔ winner text, formulas-as-text, leading zero/newline and untouched ZIP entries (191.991125ms)
+  ✔ bad archives/macros/oversized expansion reject and CSV text is safe (474.919375ms)
+✔ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export (893.625375ms)
+▶ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races
+  ✔ teacher bootstrap, count limits, no partial groups, independent credentials (171.716ms)
+  ✔ teacher privilege, cross-owner/cross-activity and Origin isolation (32.8045ms)
+  ✔ official dynamic import and invalid mapping never confirms (54.849208ms)
+  ✔ not-started/blank reject, atomic same-group first answer, no overwrite (13.812875ms)
+  ✔ student DTO stays identical when other group submits; subsequent rank retained (7.324375ms)
+  ✔ mapping/source frozen, end locks, existing result sessions and no late membership (37.594125ms)
+  ✔ completed workbook/CSV reflect only first answers and preserve original (19.928625ms)
+  ✔ grouped answer is one atomic submission, all parts from same winner (179.373583ms)
+  ✔ submission/end both serialized orders use independent DB connections and barrier (288.869ms)
+  ✔ rate-limit 9/10/11, expiry and application role cannot overwrite accepted answers (18.876291ms)
+  ✔ normal database restart retains sessions, phase, source and result/export semantics (120.574375ms)
+✔ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races (1682.472ms)
+ℹ tests 81
+ℹ suites 0
+ℹ pass 81
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56274.291292

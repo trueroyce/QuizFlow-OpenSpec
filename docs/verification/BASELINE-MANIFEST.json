@@ -10,13 +10,14 @@
   },
   "common_files": {
     "common/ACCEPTANCE.md": "82137755583be6806cdbdc62b8d3e6b4e4f6ed25a4241f28532877364732f2f0",
-    "common/BASELINE.md": "343156c83fa7cb2e99ee49559d736fba2a05de5311bb63d73b28a6c95c1fa12b",
-    "common/CURRENT-FRD.md": "4ca516f8df41beb8d00c3e17fd9de2c7eda2b42987d2e6aa752b83f7a7f36a2c",
-    "common/DECISIONS.md": "ab0ea4a7442240c1be33475de3174ce0295a5e35958adcee56ec229d4bb2946c",
-    "common/OPEN-GAPS.md": "6b47b9437373cd8b0af1c0f19705bcaa525c5eac361a90be1e86d822407fc738",
+    "common/BASELINE.md": "0c34aad835559e9e41fe3e9cf0b8013b9d959e2fa14bbae11aab9ddd4b31246d",
+    "common/CURRENT-FRD.md": "6c8fa2cc4dc057b50da7c43cd5f732bb92f22becd72347e64ffb6bb203a4570d",
+    "common/DECISIONS.md": "c9b5333876af5546fb84ff65bb4db582896e2536f00e6a3ba196e7e98a0c733e",
+    "common/OPEN-GAPS.md": "5f1bd70a5860f0a987ffa40b8c28198864ce40cee83a8fa0bdd8f9fcef426405",
     "common/SHARED-LIMITS.md": "4ac5759665d82a930a9b756cb3e144958057041500aef8d1529197a146defbdd",
     "common/SHEETS-FEASIBILITY.md": "52496b250b09a3565a0dcef577a16f28a08a5a40a8436cb0dabea31df3e9c016",
-    "common/SOURCE-INDEX.md": "b11b346812dc8ae0dce4bf58c777e580e1d74d80fed007578bfe650cc7dc2a7a"
+    "common/SOURCE-INDEX.md": "b11b346812dc8ae0dce4bf58c777e580e1d74d80fed007578bfe650cc7dc2a7a",
+    "common/NINE-ITEMS-2026-11-16.md": "ea6de440e34a9d9962d0f63f19828b7e6e4dc2110cc8348231017b6b2cceb056"
   },
   "counts": {
     "functional_requirements": 47,
@@ -123,5 +124,20 @@
       "3.6",
       "5.1"
     ]
+  },
+  "amendment_2026_11_16": {
+    "source": "Notion latest nine-item decisions and identical handbook appendices",
+    "peer_sync": "PENDING_INTEGRATOR",
+    "preserves_original_FR_and_DEC_ids": true
+  },
+  "original_common_files_before_nine_items": {
+    "common/ACCEPTANCE.md": "82137755583be6806cdbdc62b8d3e6b4e4f6ed25a4241f28532877364732f2f0",
+    "common/BASELINE.md": "343156c83fa7cb2e99ee49559d736fba2a05de5311bb63d73b28a6c95c1fa12b",
+    "common/CURRENT-FRD.md": "4ca516f8df41beb8d00c3e17fd9de2c7eda2b42987d2e6aa752b83f7a7f36a2c",
+    "common/DECISIONS.md": "ab0ea4a7442240c1be33475de3174ce0295a5e35958adcee56ec229d4bb2946c",
+    "common/OPEN-GAPS.md": "6b47b9437373cd8b0af1c0f19705bcaa525c5eac361a90be1e86d822407fc738",
+    "common/SHARED-LIMITS.md": "4ac5759665d82a930a9b756cb3e144958057041500aef8d1529197a146defbdd",
+    "common/SHEETS-FEASIBILITY.md": "52496b250b09a3565a0dcef577a16f28a08a5a40a8436cb0dabea31df3e9c016",
+    "common/SOURCE-INDEX.md": "b11b346812dc8ae0dce4bf58c777e580e1d74d80fed007578bfe650cc7dc2a7a"
   }
 }

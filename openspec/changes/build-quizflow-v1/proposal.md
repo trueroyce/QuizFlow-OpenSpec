@@ -55,3 +55,7 @@
 ## 工程驗證順序修訂｜SHEETS-FEASIBILITY-r1
 
 在主要功能擴展前驗證真實Sheets完整來源snapshot→動態映射→獨立完成版→讀回。只前移工程風險驗證；共同P1 URL UI、47 FR、DEC-010、.xlsx fallback及EXT-01／02保留。沒有改提交順位／計分或授權新增OAuth。所有GS案例NOT_RUN。
+
+## 2026-11-17 九項更新範圍
+
+以現有產品與00172f9主分支為起點，依common/NINE-ITEMS-2026-11-16.md實作QF-B01～09。既有八個capability全保留；新增輪次、題文開關、人工判定／公布、獨立明細及統計回顧、加入QR／投影、草稿狀態。上文「無既有產品／僅文件／不需migration」為初版歷史，現由非破壞migration取代；不重新初始化、不改工具大版本。開發驗證與獨立V&V分開，不自動merge、Sync、Archive或部署。LAN預設關閉，實體手機測試需實際同網路，不能以桌面替代。

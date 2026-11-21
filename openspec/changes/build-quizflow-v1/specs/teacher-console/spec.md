@@ -61,3 +61,11 @@
 - **WHEN** 繞過UI呼叫每個teacher動作及下載端點
 - **THEN** 沒有對應owner權限者全部拒絕且無副作用；只隱藏按鈕不算合格
 
+
+### Requirement: QF-B04 獨立安全投影
+系統 SHALL 依common/NINE-ITEMS-2026-11-16.md實作本項，保留既有FR身份；本增量對相衝突舊敘述優先，非重編FR。
+
+#### Scenario: QF-B04 角色與邊界驗證
+- **GIVEN** 等待／作答／收件／公布與新輪備課
+- **WHEN** 教師或學生透過對應API／UI操作
+- **THEN** 投影安全DTO不含密碼或未公布答案，手動切已公布結果。
