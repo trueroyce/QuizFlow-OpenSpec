@@ -2,6 +2,8 @@
 
 本輪是既有QuizFlow增量。共同決議見[九項規格](../common/NINE-ITEMS-2026-11-16.md)，沿用build-quizflow-v1，沒有重新初始化、封存、部署或改成SpecKit流程。
 
+2026-11-21補充：下面保留11/17的交接與驗證紀錄；目前課程以[線上Google Sheets要求與未決範圍](GOOGLE-SHEETS.md#交付與驗收邊界2026-11-21)為準，Excel僅作fallback。
+
 ## 啟動與版本
 
 沿用README的Node24.22.1、pnpm11.25.0及平台安裝方式，先`pnpm install --frozen-lockfile`、`pnpm build`，再`pnpm dev`；預設Web127.0.0.1:5173、API3000、DB55432。正常Ctrl+C停止，資料目錄與加密金鑰保留。新的005 migration自動套用，舊活動成為第一輪，舊session／source／submissions／Google加密資料保留；不要刪庫。

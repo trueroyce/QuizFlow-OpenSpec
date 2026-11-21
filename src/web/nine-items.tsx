@@ -1,4 +1,5 @@
-import {useEffect,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {canRevealProjectionResult,projectionResultGate} from './projection-state';
 import {api} from './client-api';
 export function openRound(id:string){window.location.hash='/teacher/'+id;window.location.reload();}
 export function RoundNavigation({s}:{s:any}){
@@ -15,8 +16,13 @@ export function RoundSettings({s,onDone,onDirty}:{s:any;onDone:()=>Promise<unkno
 }
 export function JoinCard({id}:{id:string}){
  const [link,setLink]=useState<any>(null),[notice,setNotice]=useState('');
+ const linkInput=useRef<HTMLInputElement>(null);
+ async function copyLink(){
+  try{if(!navigator.clipboard)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(link.joinUrl);setNotice('加入連結已複製');}
+  catch{linkInput.current?.focus();linkInput.current?.select();setNotice('無法自動複製，請手動複製上方已選取的連結。');}
+ }
  useEffect(()=>{api(`/activities/${id}/join-link`).then(setLink).catch(e=>setNotice(e.message));},[id]);
- return <section className="panel join-card"><h2>QR／連結加入</h2>{link?.qr?<><img src={link.qr} alt="掃碼開啟本活動加入頁" width="200" height="200"/><p className="join-url">{link.joinUrl}</p><button className="secondary" onClick={()=>navigator.clipboard.writeText(link.joinUrl).then(()=>setNotice('加入連結已複製')).catch(()=>setNotice('無法使用剪貼簿，請選取上方連結複製。'))}>複製同一加入連結</button><p>同一網路可連到教師主機後，仍須輸入組別密碼。</p></>:<p>{link?.reason??'正在讀取加入方式…'}</p>}{notice&&<p role="status">{notice}</p>}</section>;
+ return <section className="panel join-card"><h2>QR／連結加入</h2>{link?.qr?<><img src={link.qr} alt="掃碼開啟本活動加入頁" width="200" height="200"/><label>學生加入連結<input ref={linkInput} className="join-url" readOnly value={link.joinUrl}/></label><button className="secondary" onClick={copyLink}>複製同一加入連結</button><p>同一網路可連到教師主機後，仍須輸入組別密碼。</p></>:<p>{link?.reason??'正在讀取加入方式…'}</p>}{notice&&<p role="status">{notice}</p>}</section>;
 }
 export function RoundReview({s,onDone}:{s:any;onDone:()=>Promise<unknown>}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -25,8 +31,27 @@ export function RoundReview({s,onDone}:{s:any;onDone:()=>Promise<unknown>}){
  return <><section className="panel export-summary"><h2>本輪匯出前統計</h2><p>來源範本：{s.sourceName??'尚未匯入'}</p>{summary&&<p>預計回填 {summary.fillCells} 格 · 無人提交 {summary.noSubmissionQuestions} 題 · 有提交但無勝出 {summary.noWinnerQuestions} 題／{summary.noWinnerParts} 個小題 · 尚待確定 {summary.pendingParts} 個小題 · 有效提交 {summary.validSubmissions} 筆</p>}{!s.published&&<p className="banner warning">結果尚未公布，這是判定進度；完成版與CSV下載會等正式公布後開放。</p>}</section>{s.mode==='correctness'&&<section className="panel judging"><h2>{s.published?'判定已鎖定':'逐小題判定與正式公布'}</h2><p>依原始提交順位找第一個答對者，不能跳過較早未判定答案。每個勝出小題計1次。</p>{(s.plan?.questions??s.questions).filter((q:any)=>q.enabled!==false).map((q:any)=><details key={q.id} open><summary>第{q.label}題</summary>{s.results.filter((r:any)=>r.question_id===q.id).map((r:any)=><div className="judgement-row" key={r.id}><h3>{r.group_name} · 原順位 {r.rank}</h3>{q.parts.map((p:any)=>{const judged=s.outcome.decisions[r.id+':'+p.id];return <div key={p.id} className="judgement-part"><p>小題{p.label}：{r.answers[p.id]}</p><span>判定：{judged===undefined?'未判定':judged?'對':'錯'}</span>{!s.published&&<div className="button-row"><button className="secondary" disabled={busy} onClick={()=>run(()=>api(`/activities/${s.roundId}/judgement`,'PUT',{submissionId:r.id,partId:p.id,correct:true}))}>判對</button><button className="secondary" disabled={busy} onClick={()=>run(()=>api(`/activities/${s.roundId}/judgement`,'PUT',{submissionId:r.id,partId:p.id,correct:false}))}>判錯</button></div>}</div>;})}</div>)}</details>)}{!s.published&&<button className="primary" disabled={busy} onClick={()=>run(()=>api(`/activities/${s.roundId}/publish`,'POST',{}))}>正式公布並鎖定判定</button>}{error&&<p role="alert" className="banner error">{error}</p>}</section>}<section className="panel round-review"><h2>按題課後回顧</h2>{(s.outcome?.reviews??[]).map((q:any)=><details key={q.questionId} open><summary>第{q.label}題 · 作答{q.submitted}組／未作答{q.notSubmitted}組</summary>{q.parts.map((p:any)=><p key={p.id}>小題{p.label}{s.mode==='correctness'?`：${p.correct}對／${p.incorrect}錯／${p.unjudged}未判定${p.accuracy!==undefined?` · 答對率${Math.round(p.accuracy*100)}%（分母：${p.denominator}組有效提交）`:' · 尚無完整答對率'}`:'：速度模式不計答對率'}</p>)}</details>)}</section></>;
 }
 export function Projection({id,renderResults}:{id:string;renderResults:(s:any)=>ReactNode}){
- const [state,setState]=useState<any>(null),[showResults,setShowResults]=useState(false),[result,setResult]=useState<any>(null),[error,setError]=useState('');
- useEffect(()=>{let alive=true;const read=async()=>{try{const s=await api(`/activities/${id}/projection`);if(alive){setState((old:any)=>{if(old?.roundId!==s.roundId){setShowResults(false);setResult(null);}return s;});setError('');}}catch(e){if(alive)setError((e as Error).message);}};void read();const timer=setInterval(()=>void read(),1000);return()=>{alive=false;clearInterval(timer);};},[id]);
+ const [snapshot,setSnapshot]=useState<{id:string;value:any}|null>(null),[result,setResult]=useState<{id:string;value:any}|null>(null),[error,setError]=useState('');
+ const gate=useRef(projectionResultGate());
+ const state=snapshot?.id===id?snapshot.value:null;
+ useEffect(()=>{
+  let alive=true,reading=false;
+  const read=async()=>{
+   if(reading)return;reading=true;
+   try{const s=await api(`/activities/${id}/projection`);if(alive){if(gate.current.update(s))setResult(null);setSnapshot({id,value:s});setError('');}}
+   catch(e){if(alive)setError((e as Error).message);}
+   finally{reading=false;}
+  };
+  void read();
+  const timer=setInterval(()=>void read(),1000);
+  return()=>{alive=false;gate.current.update(null);clearInterval(timer);};
+ },[id]);
+ async function showPublishedResult(){
+  const ticket=gate.current.begin();
+  if(!ticket)return;
+  try{const r=await api(`/activities/${id}/projection?results=true`);if(gate.current.accepts(ticket,r))setResult({id,value:r});}
+  catch(e){if(gate.current.accepts(ticket,ticket))setError((e as Error).message);}
+ }
  if(!state)return <main className="projection"><h1>課堂投影</h1><p>{error||'正在同步活動階段…'}</p></main>;
- return <main className="projection"><header><span>QuizFlow · 第{state.roundNumber}輪</span><h1>{state.phase==='WAITING'?'準備加入':state.phase==='ACTIVE'?'一起思考，自由選題':state.published?'本輪已結束':'收件結束，等待老師公布'}</h1></header>{error&&<p role="alert">連線中斷，正在恢復；目前畫面可能不是最新狀態。</p>}{state.phase==='WAITING'?<><p>活動碼</p><strong className="project-code">{state.code}</strong>{state.qr?<img src={state.qr} alt="加入活動QR" width="280" height="280"/>:<p>{state.reason}</p>}<ol><li>開啟加入頁並輸入活動碼</li><li>選自己的組別</li><li>輸入老師提供的組別密碼</li></ol></>:state.phase==='ACTIVE'?<p>所有題目已開放。請與組員討論，填妥整題再送出。</p>:<p>{state.published?'老師可選擇切換到本輪結果。':'請稍候，未公布的答案與順位不會顯示。'}</p>}{state.published&&<button className="primary" onClick={async()=>{try{const r=await api(`/activities/${id}/projection?results=true`);if(r.roundId!==state.roundId)throw new Error('輪次已更新，請等待同步。');setResult(r);setShowResults(true);}catch(e){setError((e as Error).message);}}}>手動顯示已公布結果</button>}{showResults&&result&&renderResults(result)}</main>;
+ return <main className="projection"><header><span>QuizFlow · 第{state.roundNumber}輪</span><h1>{state.phase==='WAITING'?'準備加入':state.phase==='ACTIVE'?'一起思考，自由選題':state.published?'本輪已結束':'收件結束，等待老師公布'}</h1></header>{error&&<p role="alert">連線中斷，正在恢復；目前畫面可能不是最新狀態。</p>}{state.phase==='WAITING'?<><p>活動碼</p><strong className="project-code">{state.code}</strong>{state.qr?<img src={state.qr} alt="加入活動QR" width="280" height="280"/>:<p>{state.reason}</p>}<ol><li>開啟加入頁並輸入活動碼</li><li>選自己的組別</li><li>輸入老師提供的組別密碼</li></ol></>:state.phase==='ACTIVE'?<p>所有題目已開放。請與組員討論，填妥整題再送出。</p>:<p>{state.published?'老師可選擇切換到本輪結果。':'請稍候，未公布的答案與順位不會顯示。'}</p>}{canRevealProjectionResult(state,state)&&<button className="primary" onClick={showPublishedResult}>手動顯示已公布結果</button>}{result?.id===id&&canRevealProjectionResult(state,result.value)&&renderResults(result.value)}</main>;
 }

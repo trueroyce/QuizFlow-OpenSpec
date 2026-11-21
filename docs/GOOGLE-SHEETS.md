@@ -2,6 +2,10 @@
 
 本機程式已實作，真實Google單題／題組完成版及移位多表／回覆遺失查證已執行；完整故障矩陣與使用者人工覆核尚未完成。詳[真實證據](verification/GOOGLE-LIVE-2026-11-07.md)。這份是本組操作說明，不改共同FR／DEC或替代組長核定。公開網址匯入仍是Excel fallback；只有下列選檔器流程是原生來源。
 
+## 交付與驗收邊界（2026-11-21）
+
+EXT-01的課程要求已釐清：原生線上Google Sheets匯入與線上回填，不能用.xlsx替代。歷史共同快照仍如實保留11/17的決議。OpenSpec目前的線上回填目標是從凍結快照建立的另一份原生Google Sheets完成副本；原件和快照不寫答案。EXT-02仍待確認：助教是否允許這個方式取代「更新同一份原始試算表」；請勿把完成副本描述成原件回填。上方11/07證據屬當時的版本，不表示最終版已完成真實Google再驗證。
+
 ## 一次性設定
 
 在Chrome開啟 http://127.0.0.1:5173/#/teacher 。教師首頁的「Google Sheets 連結」展開設定，可選取網頁OAuth JSON並填Picker API key及同專案編號。不要把JSON、secret、token貼進聊天或提交Git。加密設定與token存本機資料庫，金鑰在Git外的QF_DATA_DIR；不沿用助理Google Drive connector。
