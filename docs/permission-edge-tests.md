@@ -25,10 +25,11 @@ pnpm exec tsx --test tests/permission-edges.test.ts tests/product.test.ts tests/
 ```
 
 Windows 實測以 portable Node 直接呼叫 `node_modules/tsx/dist/cli.mjs`，避免環境既有 pnpm store 設定差異。
-TEMP／TMP 指向可寫入的 ASCII 路徑；QF_DATA_DIR 指向該目錄下每次新建的 `qf-regression-<UUID>`，不可指向課堂資料。
-測試自動挑選 DB port、建立獨立資料庫並在 finally 停止；不使用運行中的課堂 DB。
+在 Windows，請確保 TEMP／TMP 指向可寫入的 ASCII 路徑。此測試自動選擇 DB port，先建立新的 `qf-permissions-*` 暫存目錄，再在該目錄載入及建立設定；載入後還原原先的 `QF_DATA_DIR`，以隔離設定啟動測試資料庫。結束時關閉連線、停止該資料庫，再清除暫存目錄；不需將 `QF_DATA_DIR` 指向課堂資料。
 
 ## 實際結果
+
+以下是 `bf7a276` 原權限矩陣的開發端結果，早於測試隔離修正（設定載入前先選暫存路徑及測後清理），不代表已重跑修正版。
 
 | 執行 | 結果 |
 |---|---|
