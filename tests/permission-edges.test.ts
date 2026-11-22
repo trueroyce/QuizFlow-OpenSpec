@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp} from 'node:fs/promises';
+import {mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:net';
@@ -18,14 +18,29 @@ test('bonus API permission and revoked-session matrix preserves business data', 
   const port = (socket.address() as {port:number}).port;
   await new Promise<void>(resolve => socket.close(() => resolve()));
   const password = randomBytes(24).toString('hex');
-  const config = {...loadConfig(), dataDir:await mkdtemp(join(tmpdir(),'qf-permissions-')),
-    dbPort:port, teacherHash:hashPassword(password), teacherOwnerId:randomUUID()};
-  const db = await startDatabase(config);
-  const admin = createPool(config, 'quizflow', true);
+  const dataDir = await mkdtemp(join(tmpdir(),'qf-permissions-'));
+  let db:Awaited<ReturnType<typeof startDatabase>> | undefined;
+  let adminPool:ReturnType<typeof createPool> | undefined;
+  let appPool:ReturnType<typeof createPool> | undefined;
   let app:Awaited<ReturnType<typeof createApp>> | undefined;
   try {
+    // loadConfig creates files, so point it at the fixture before calling it.
+    const previousDataDir = process.env.QF_DATA_DIR;
+    process.env.QF_DATA_DIR = dataDir;
+    const config = (() => {
+      try {
+        return {...loadConfig(), dbPort:port, teacherHash:hashPassword(password), teacherOwnerId:randomUUID()};
+      } finally {
+        if (previousDataDir === undefined) delete process.env.QF_DATA_DIR;
+        else process.env.QF_DATA_DIR = previousDataDir;
+      }
+    })();
+    db = await startDatabase(config);
+    const admin = createPool(config, 'quizflow', true);
+    adminPool = admin;
     await migrate(config);
-    app = await createApp(createPool(config), config);
+    appPool = createPool(config);
+    app = await createApp(appPool, config);
     const call = (method:any, url:string, payload?:any, cookie?:string) => app!.inject({
       method,url,payload,headers:{origin:`http://127.0.0.1:${config.webPort}`,...(cookie?{cookie}:{})}});
     const login = async () => {
@@ -84,5 +99,16 @@ test('bonus API permission and revoked-session matrix preserves business data', 
         });
       }
     }
-  } finally { await app?.close(); await admin.end(); await db.stop(); }
+  } finally {
+    try {
+      if (app) await app.close();
+      else await appPool?.end();
+    } finally {
+      try { await adminPool?.end(); }
+      finally {
+        await db?.stop();
+        await rm(dataDir, {recursive:true, force:true, maxRetries:3});
+      }
+    }
+  }
 });
