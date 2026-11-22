@@ -1,5 +1,7 @@
 # v1.3 需求與決策追溯
 
+2026-11-22 補充：FR-M01-04／QF-M01-04 與 QF-B03／B05／B08 的例外權限矩陣，見 [實測紀錄](permission-edge-tests.md) 及 `tests/permission-edges.test.ts`；不變更既有 FR 矩陣狀態。
+
 [traceability.csv](traceability.csv) 是唯一維護的47條FR矩陣，GitHub可直接檢視CSV。每列保留來源／User Story、capability、QF與補充案例、task、oracle及產品狀態；不要另寫第二張不同版本的表。完整需求與共同驗收仍以common/為準。
 
 `change`與`capability`是穩定定位欄位。`initial_spec_file`保留最初規格位置供追溯，不要求Archive後舊目錄仍存在。檢查器先找已Sync的主規格，否則找該Change的活動／歸檔規格；task定位到原Change，不把舊task誤指新Change。
