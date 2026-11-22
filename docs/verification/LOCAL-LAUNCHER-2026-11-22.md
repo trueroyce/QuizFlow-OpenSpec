@@ -1,6 +1,6 @@
 # 本機啟動器與環境文件驗證
 
-日期：2026-11-22，Asia/Taipei。執行者：Codex。基底：`c02f4e1`；本輪對應 task 1.4。受測程式提交會在本 PR 的後續證據更新中固定記錄。本輪不變更47條FR、DEC、活動資料模型或圖表。
+日期：2026-11-22，Asia/Taipei。執行者：Codex。基底：`c02f4e1`；本輪對應 task 1.4。最終受測程式提交：`5853408d528d22c3c4374caf51f28ec71141c4cc`；後續證據提交僅補這份紀錄。本輪不變更47條FR、DEC、活動資料模型或圖表。
 
 ## 實際環境與結果
 
@@ -10,6 +10,7 @@ Windows x64、中文使用者家目錄與中文 checkout 路徑；Node 24.22.1�
 |---|---|
 | `node --test tests/launcher.test.mjs` | PASS，5項；版本／參數、保存資料路徑、中文與非法路徑、埠占用／重複、pnpm JSON／YAML metadata |
 | `node tools/launch.mjs --setup-only --build --runtime-dir <隔離英文路徑>` | 修正後 PASS；379個鎖定套件、外部英文 store、TypeScript與Vite建置成功 |
+| 最終提交的乾淨 `git clone --local` | PASS；Windows根目錄 `.cmd --setup-only --build --runtime-dir <含空白英文路徑>`，重新安裝379套件、建置、5項launcher測試及22/22文件檢查；clone無人工修正換行，manifest仍通過 |
 | Windows `start-quizflow.cmd` | PASS；保存設定後啟動，資料庫初始化及migration完成 |
 | HTTP `/`、`/projection.html` | 各200；修正後未再出現投影入口dependency scan警告。這是HTTP檢查，非人工投影驗收 |
 | HTTP `/api/health` | `status=ok`、`database=ready` |
