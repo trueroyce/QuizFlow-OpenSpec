@@ -15,7 +15,7 @@ class DocumentScopeTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('[broken](missing.md)')
-            found = {str(path.relative_to(root)) for path in current_markdown(root)}
+            found = {path.relative_to(root).as_posix() for path in current_markdown(root)}
             self.assertEqual(found, set(authored))
 
 if __name__ == '__main__':

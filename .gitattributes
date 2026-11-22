@@ -1,0 +1,4 @@
+# Baseline manifests hash these exact UTF-8/LF bytes on every platform.
+common/*.md text eol=lf
+*.command text eol=lf
+*.cmd text eol=crlf

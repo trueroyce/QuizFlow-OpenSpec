@@ -3,7 +3,8 @@
     "target": "ES2023", "module": "ESNext", "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM"], "jsx": "react-jsx", "strict": true,
     "esModuleInterop": true, "skipLibCheck": true, "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "fastify": ["./node_modules/fastify"] }
   },
   "include": ["src", "tools/*.ts", "tests", "vite.config.ts"]
 }

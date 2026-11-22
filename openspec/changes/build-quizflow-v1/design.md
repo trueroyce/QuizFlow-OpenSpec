@@ -164,6 +164,8 @@ EXT-01／02、EXT-03時區／表單；共同限制實際核定；teacher bootstr
 
 ## Task 1.4 環境落地紀錄
 
+2026-11-22 本機入口增補：根目錄 Windows `.cmd`／macOS `.command` 呼叫不依賴套件的 `tools/launch.mjs`，預檢 Node／pnpm／三埠後安裝鎖定套件並啟動原有 `tools/dev.ts`。機器路徑保存在 Git 忽略的 `.local/launcher.json`；Windows 中文使用者路徑採外部 ASCII 執行／資料／暫存目錄，現有資料明確沿用，不自動搬移或刪除。新 Windows 目錄套用使用者＋SYSTEM ACL；既有目錄不自動變更。外部 pnpm store 的 Fastify 型別以 tsconfig 路徑對齊同一宣告，Vite 雙入口以絕對來源路徑解析。沒有新增產品 API、資料模型或架構元件，不改圖表；見 [操作說明](../../../docs/LOCAL-SETUP.md) 與 [驗證](../../../docs/verification/LOCAL-LAUNCHER-2026-11-22.md)。
+
 沿用 OS-D01：React/TypeScript + Fastify + 真實 PostgreSQL + ExcelJS，精確套件版本與 integrity 見 package.json/pnpm-lock.yaml。Node 固定24.22.1，pnpm11.25.0。
 本機開發透過固定 `embedded-postgres@17.11.0-beta.19`（Node 啟動器的 beta 標籤）啟動 PostgreSQL17.11，只監聽 loopback、使用SCRAM；不變更業務資料庫與權威交易設計。此啟動器為開發便利選擇，非部署方案；目前驗證macOS ARM64，其餘平台未驗。
 Google Drive只存程式碼；執行資料與開發DB設定置於使用者本機非同步目錄，0700/0600且不進Git。真隨機秘密於首次啟動生成；初始化資料庫時以umask0077保護啟動器暫存密碼檔。不存在學生資料seed或教師登入假端點。
