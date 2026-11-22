@@ -4,58 +4,70 @@
 
 **2026-11-17九項更新：** 在既有產品新增題文開關、獨立CSV明細、選用同網路QR、獨立投影、人工正確性／公布鎖定、匯出統計、按題回顧、同班多輪與草稿續做。操作見[九項交接](docs/NINE-ITEMS-HANDOFF.md)。Royce確認本輪可交.xlsx回填副本，原件保持不變；原生Google整合保留，本輪只做模型回歸，真實帳號與手機測試分開標示。正式共同V&V仍待新同學執行，不能宣稱課程驗收全過。
 
-## 啟動與操作
+## 第一次使用：先準備環境
 
-以下是啟動既有產品，不需要重新初始化OpenSpec。先clone本repo，所有命令在repo根目錄執行。使用Node.js **24.22.1(x64 Windows)**、pnpm **11.25.0**；內建資料庫由`embedded-postgres@17.11.0-beta.19`提供PostgreSQL17.11，**不需另外安裝系統PostgreSQL**。首次安裝需網路下載套件及平台資料庫二進位檔。
+OpenSpec 與 Spec Kit 是兩個不同程式，安裝方式不能互換。本專案使用 **Node.js 24.22.1（或較新的 24.x）＋pnpm 11.25.0**。內建 PostgreSQL 17.11，**不用另外安裝 Python、uv 或系統 PostgreSQL**。首次安裝需要網路與可寫入的本機空間。
 
-### Windows x64(PowerShell)
+1. 從 [Node.js 官方網站](https://nodejs.org/en/download)安裝 24.x（至少 24.22.1）。Windows 本輪驗證 x64。
+2. 開啟新的終端機，確認版本並安裝指定 pnpm：
 
-先從[Node.js官方下載](https://nodejs.org/en/download)準備指定Node版本，並依[pnpm官方安裝說明](https://pnpm.io/installation)準備指定pnpm版本，確認兩者所在目錄在目前終端機PATH。不要為此關閉安全性或修改全機ExecutionPolicy。
+   ```powershell
+   node --version
+   npm.cmd install --global pnpm@11.25.0
+   pnpm.cmd --version
+   ```
 
-```powershell
-node --version
-pnpm.cmd --version
-# 應分別顯示v24.22.1及11.25.0
-pnpm.cmd install --frozen-lockfile
-pnpm.cmd build
-pnpm.cmd dev
-```
+   macOS 將 `npm.cmd`／`pnpm.cmd` 改成 `npm`／`pnpm`。已有 pnpm 11.25.0 就不用重裝。PowerShell 若擋住 `.ps1`，使用 `.cmd`，不必修改全機執行原則。
+3. 將完整專案 clone 到自己的電腦；不要複製別人的 `node_modules`、資料庫或密碼檔。詳細設定見 [環境與排錯](docs/LOCAL-SETUP.md)。
 
-使用`pnpm.cmd`可避開PowerShell阻擋`pnpm.ps1`的情況。Windows ARM64原生Node不是本次驗證範圍，不能直接套用x64成功結論。
+## 啟動與登入
 
-### macOS(Terminal)
+### Windows
 
-準備Node24.22.1及pnpm11.25.0，先以`node --version`、`pnpm --version`確認。macOS ARM64已有repo歷史驗證；本次未重跑，Intel未驗證。
+**雙擊根目錄的 `start-quizflow.cmd`**。第一次會檢查工具版本、安裝鎖定套件並建置網頁，請保持終端機開啟。看到 `QuizFlow environment ready` 才代表網站已啟動。
+
+### macOS
+
+終端機切換到專案目錄，執行：
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm build
-pnpm dev
+node tools/launch.mjs
 ```
 
-`啟動開發環境.command`是既有Mac便利入口，不代表免裝前置工具；遇錯先用上述Terminal命令查看訊息。不要把Windows的node_modules搬到Mac。
+也可使用根目錄 `啟動開發環境.command`（若沒有執行權限，先 `chmod +x 啟動開發環境.command`）。新版啟動器本輪只實測 Windows；macOS 需依 [驗證範圍](docs/verification/LOCAL-LAUNCHER-2026-11-22.md)看待，不能把舊版的成功紀錄當作新版結果。
 
-### 開啟與首次登入
+### 網址與教師密碼
 
-開啟 **http://127.0.0.1:5173**，API為3000，資料庫為55432。首次教師登入在登入頁展開「使用本機教師密碼檔」，選取該次資料目錄的`teacher-password.txt`。預設位置依程式為使用者家目錄下`.quizflow-local/<checkout識別碼>/`(Windows通常從`$HOME`尋找；Mac為`~`)；若設定`QF_DATA_DIR`則以它為準。不要分享密碼檔或提交Git。此次Windows驗證使用隔離暫存資料目錄，**未以正常預設資料位置完成持久化啟動驗證**。
+- **老師與學生入口：[http://127.0.0.1:5173](http://127.0.0.1:5173)**，在頁面選擇角色。
+- 教師首次登入：展開「使用本機教師密碼檔」，選擇啟動視窗印出的 `teacher-password.txt`；也可開啟該檔，複製密碼登入。密碼由系統自動產生，不是 GitHub 密碼，與 Spec Kit 的密碼不同。
+- 學生使用老師提供的活動碼與各組密碼。
+- 停止：回啟動視窗按 **Ctrl+C**，等待服務停止。正常停止、重啟會保留活動與答案。
+- 重開機後：先啟動程式，再開網站。桌面網址捷徑只會開瀏覽器，不會啟動伺服器。
 
-.xlsx本機示範不需登入Google；[Google設定](docs/GOOGLE-SHEETS.md)是另外的選用流程，本次未測。
+啟動器會將本機路徑存到 `.local/launcher.json`（Git 忽略），之後沿用同一資料。Windows 中文使用者名稱會採純英文的獨立執行目錄；資料位置以啟動視窗為準。不要刪資料庫來排錯，也不要和 Spec Kit 共用資料。
 
-1. 老師建立活動及組別，選擇官方單題／題組範例，或上傳 `.xlsx`。
-2. 核對題目、子題及工作表／答案格；必要時校正或排除題目，再儲存並確認映射。
-3. 展開組別加入資訊，將各組專用網址與該組密碼分別交給學生。在同一部電腦測試時使用畫面提供的不同 `*.localhost` 網址，分開各組登入狀態；同組可用另一個隔離瀏覽器工作階段加入。
-4. 老師開始活動；學生可自由選題，題組須一次填齊所有小題。每組每題只接受第一筆有效提交，已答唯讀；賽中看不到他組答案或順位。
-5. 老師二次確認結束後，學生才看完整結果。老師可下載原版面完成版 Excel 或全部有效提交 CSV。最快代表提交順序，**不代表答案正確**。
+## 一堂課怎麼操作
 
-預設為單機示範，只監聽 loopback，其他組員需 clone 並在自己的電腦啟動，不能用你的 `127.0.0.1` 遠端連入。Ctrl+C 停止本輪服務與資料庫，再啟動沿用資料。
+1. **備課**：教師登入、建立活動與組別，匯入學習單或選官方範例。核對題號、子題與答案格，必要時校正，儲存並確認映射。開賽前選擇速度／正確性模式及是否顯示支援的 .xlsx 題文。
+2. **入場**：將活動碼與各組密碼分別交給學生。在同一電腦測試時，使用頁面提供的不同 `*.localhost` 組別網址或不同瀏覽器設定檔，避免工作階段混用。
+3. **作答**：教師開始後，所有題目同時開放。題組須一次填齊；同組同題只接受第一筆有效提交，其他組仍可繼續提交。
+4. **結束**：教師確認結束。速度模式依有效提交順位；正確性模式先逐小題判定，再公布結果。教師可下載完成版學習單、CSV，查看統計與按題回顧。
+5. **下一輪**：沿用班級與組別，準備新學習單；舊輪結果保留。詳細功能見 [九項操作交接](docs/NINE-ITEMS-HANDOFF.md)。
 
-### 常見問題、安全停止及平台邊界
+## 更新程式與常見問題
 
-- 安裝或啟動失敗：先確認Node/pnpm版本、目前目錄、套件下載與錯誤日誌。此版不依賴全域`initdb`；不要把SpecKit的PostgreSQL修法直接套用。
-- 看到舊畫面：確認是本repo的5173服務，不是另一個終端機的舊服務；停止舊服務後重開、重新整理。採編譯版`pnpm start`時，每次更新程式後先`pnpm build`。
-- 正常停止：在啟動的終端機按Ctrl+C，等待網站/API/資料庫結束。若埠仍占用，先核對process命令列及資料目錄，不要全域強制終止所有Node/PostgreSQL。
-- 保留完整資料目錄及加密金鑰，不刪資料庫來排錯；兩個實驗版本不得共用資料庫。更換checkout位置會改變識別碼，看到空活動可能只是用了另一份資料。
-- WSL是另一套Linux環境，僅提供路線說明、未驗證：使用Linux家目錄中的獨立clone及Linux版Node/pnpm，重新安裝依賴；不要共享Windows的node_modules或資料庫目錄。本次Windows成功不依賴WSL。
+- **找不到 Node／pnpm，或版本不符**：依上方步驟安裝，關閉舊終端機再開。可先執行 `node tools/launch.mjs --check` 做預檢；它不安裝套件，也不啟動服務。
+- **更新後需要重建**：Windows 執行 `.\start-quizflow.cmd --build`；macOS 執行 `node tools/launch.mjs --build`。
+- **中文路徑、權限或套件目錄錯誤**：新安裝由啟動器處理；既有安裝、既有資料搬遷見 [環境與排錯](docs/LOCAL-SETUP.md)。啟動器不會自動刪除舊 `node_modules` 或活動資料。
+- **連接埠已被使用**：可能已經開啟同一系統，先回原網址。不要強制關掉不明 Node／PostgreSQL 程序。
+- **手機連不上**：預設只供本機使用，手機的 `127.0.0.1` 不是老師電腦。本輪不自動開放區網或更改防火牆；區網 QR 設定見 [九項交接](docs/NINE-ITEMS-HANDOFF.md)。
+- **忘記教師密碼**：找啟動視窗所示的密碼檔。若檔案遺失，保留整份資料目錄並交維護者處理，不刪資料庫重設。
+
+## Google Sheets 與驗收範圍
+
+本機 .xlsx 練習不需 Google 登入；Google Cloud 設定與授權另見 [Google Sheets 操作](docs/GOOGLE-SHEETS.md)。兩套系統的 Google 設定與儲存資料各自獨立，不會因為 Spec Kit 能登入就自動套用到 OpenSpec。
+
+目前 OpenSpec 原生路線是從快照產生**完成版副本**。Spec Kit 的文件已記載課程要求直接讀寫線上 Google Sheets、寫回原件；兩套交付口徑仍需團隊依正式課程公告對齊。本次只更新環境與操作文件，不能因此宣稱已符合全部課程要求或完成所有驗收。最新限制見 [STATUS](docs/STATUS.md)。
 
 ### 2026-11-15獨立驗證摘要
 
@@ -82,7 +94,7 @@ pnpm dev
 
 ## 私密資料與資料庫
 
-使用 `embedded-postgres@17.11.0-beta.19` 啟動真實 PostgreSQL **17.11**，既有macOS ARM64驗證及2026-11-15原生Windows x64驗證見下表；啟動器為 beta 開發依賴，不作正式部署方案。資料與憑證在同步資料夾外的 `~/.quizflow-local/<識別碼>/`，程式設定POSIX目錄0700、設定與教師密碼檔0600；這不等於已驗證Windows ACL隔離。請保留整個目錄，尤其 `config.json` 的加密金鑰與 `postgres/` 要成對保存。更換 checkout 或 `QF_DATA_DIR` 會使用另一個獨立資料庫。
+使用 `embedded-postgres@17.11.0-beta.19` 啟動真實 PostgreSQL **17.11**，既有macOS ARM64驗證及2026-11-15原生Windows x64驗證見下表；啟動器為 beta 開發依賴，不作正式部署方案。資料與憑證放在啟動器顯示的本機目錄；直接執行舊 `pnpm dev` 時仍預設 `~/.quizflow-local/<識別碼>/`。新版啟動器建立 Windows 目錄時限制為目前使用者與 SYSTEM；既有目錄不自動改權限。POSIX 使用0700／0600。請保留整個目錄，尤其 `config.json` 的加密金鑰與 `postgres/` 要成對保存。更換 checkout 或 `QF_DATA_DIR` 會使用另一個獨立資料庫。
 
 教師與學生 cookie 分開，HttpOnly／SameSite，伺服器保存 token 雜湊。組密碼保存 salted scrypt hash 與供教師顯示的加密副本。API 使用受限 `quizflow_app` 角色，不能覆寫已接受答案；管理角色只用於本機初始化與 migration。HTTP 僅用於 loopback 示範，不宣稱正式 HTTPS 部署安全性。
 
@@ -90,8 +102,11 @@ pnpm dev
 
 ## 驗證與組員交接
 
+先依 [環境與排錯](docs/LOCAL-SETUP.md) 的「開發者測試」設定與啟動器相同的套件／暫存路徑，再執行：
+
 ```sh
 pnpm check
+pnpm test:launcher
 pnpm test
 pnpm build
 pnpm openspec validate build-quizflow-v1 --strict --no-interactive

@@ -1,4 +1,12 @@
-# 目前交付狀態｜2026-11-17 Asia/Taipei
+# 目前交付狀態｜2026-11-22 Asia/Taipei
+
+## 2026-11-22 本機啟動與交接文件
+
+新增 Windows 根目錄啟動器、共用 Node bootstrap，以及重新編排的 README／[環境排錯](LOCAL-SETUP.md)。處理中文使用者路徑、固定 pnpm 安裝、外部套件目錄的 Fastify 型別解析、Vite 投影入口及 Windows 文件測試路徑。對應既有 task 1.4，業務 FR／QF、Google 寫入行為與圖表未變。實測範圍與失敗修正見 [本輪驗證](verification/LOCAL-LAUNCHER-2026-11-22.md)。
+
+本 PR 是本機環境與操作交接整理，尚未合併／發布 release，也不代表全部課程驗收通過。Spec Kit 現行文件記錄原生 Sheets 寫回原件要求；本線仍是 completed 副本路徑，交付差異需共同處理，不能沿用下方11/17歷史紀錄就宣稱本線滿足全部課程要求。新版 macOS 入口、本輪真實 Google、實體手機與完整人工驗收未執行。
+
+## 2026-11-17 歷史交付紀錄
 
 續測：固定產品b1f3536，新增代理實際HTTP／Upgrade／中斷復原測試，發現並修正截斷回應懸掛；完整88/88、build與OpenSpec strict通過。見[續測證據](verification/NINE-ITEMS-FOLLOWUP-2026-11-17.md)。實體手機與教室／獨立V&V狀態不變。
 

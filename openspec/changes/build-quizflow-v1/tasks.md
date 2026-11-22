@@ -9,6 +9,8 @@
 - [ ] 1.3 兩組核定SHARED-LIMITS和trim字元集合，指派owner；驗證：QF-S10有相同邊界與雙方確認紀錄。
 - [x] 1.4 A建立可重現工具環境、鎖定版本與秘密範例；驗證：乾淨checkout能依README啟動服務／DB，測試seed不含真憑證，記錄實際版本；不得把此草案當已啟動。
 
+  2026-11-22 補充：Windows 新啟動器與 macOS 共用入口、中文路徑的本機套件／資料隔離、環境預檢、README 交接；證據見 [本輪環境驗證](../../../docs/verification/LOCAL-LAUNCHER-2026-11-22.md)。保留原驗收門檻；不擴大業務 FR／QF 通過範圍。
+
 - [ ] 1.5 A/B [PREPARATION] 只做Sheets來源、最小權限、快照／映射／完成版與證據契約文件盤點；依賴：1.1；驗證：common/SHEETS-FEASIBILITY.md、官方樣本oracle及GS-F01～08待測清單完整。既有連線唯讀與產品OAuth分開，不寫產品程式、不copy/write、不建立憑證。
 
 ## 2. 身份與活動最小切片（11/06–11/09；依賴1.1、1.3、1.4）

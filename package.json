@@ -8,6 +8,7 @@
   },
   "packageManager": "pnpm@11.25.0",
   "scripts": {
+    "test:launcher": "node --test tests/launcher.test.mjs",
     "dev": "tsx tools/dev.ts",
     "dev:web": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "db": "tsx tools/database.ts",
