@@ -23,3 +23,11 @@
 ## 服務交付
 
 此提交在獨立副本完成；依使用者指示於commit/push後才更新執行目錄並以原QF_DATA_DIR、原連接埠及目前LAN位址重啟。實際啟動結果於下一筆交付紀錄補上。
+
+### 實際重啟結果
+
+- 產品提交91eb82d已push，PR #9為Ready for review，未merge。之後才正常停止原OpenSpec程序。
+- 執行目錄切到feat/google-prompts-review-flow，依frozen lockfile同步依賴，原QF_DATA_DIR=/Users/huangming-yi/.quizflow-local/1e0ae7a5d25d不變；Web5173、API3000與LAN192.168.0.126:5173沿用，Google設定及加密金鑰不變。
+- pnpm dev成功顯示environment ready。本機網頁HTTP200、LAN /api/session HTTP200；實際Vite回應確認新版sourceVersion、Google Sheets題文與ReviewAndStart均載入。
+- 工作目錄乾淨；未重新匯入真實來源、未修改活動階段或代為送答案／開賽。已有來源的教師只需重新整理，開啟題文並手動儲存；已開賽輪仍依原規則鎖定設定。
+- 本紀錄提交只更新文件，產品程式仍為91eb82d測試版本；不用再次重啟。
