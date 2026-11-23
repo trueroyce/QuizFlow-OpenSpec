@@ -18,7 +18,7 @@
     "check": "tsc --noEmit",
     "test:environment": "tsx --test tests/environment.test.ts",
     "openspec": "openspec",
-    "test": "tsx --test tests/environment.test.ts tests/product.test.ts tests/advanced.test.ts tests/client.test.ts tests/google.test.ts tests/nine-items.test.ts tests/lan-proxy.test.ts tests/permission-edges.test.ts",
+    "test": "tsx --test tests/environment.test.ts tests/product.test.ts tests/advanced.test.ts tests/client.test.ts tests/google.test.ts tests/nine-items.test.ts tests/lan-proxy.test.ts tests/permission-edges.test.ts tests/preparation.test.ts",
     "test:permissions": "tsx --test tests/permission-edges.test.ts",
     "test:advanced": "tsx --test tests/advanced.test.ts",
     "test:google": "tsx --test tests/google.test.ts",
@@ -47,6 +47,8 @@
     "embedded-postgres": "17.11.0-beta.19",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.3.5",
+    "@types/jsdom": "30.0.0",
+    "jsdom": "31.0.1"
   }
 }
