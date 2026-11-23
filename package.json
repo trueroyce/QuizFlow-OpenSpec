@@ -18,7 +18,7 @@
     "check": "tsc --noEmit",
     "test:environment": "tsx --test tests/environment.test.ts",
     "openspec": "openspec",
-    "test": "tsx --test tests/environment.test.ts tests/product.test.ts tests/advanced.test.ts tests/client.test.ts tests/google.test.ts tests/nine-items.test.ts tests/lan-proxy.test.ts tests/permission-edges.test.ts tests/preparation.test.ts",
+    "test": "tsx --test tests/environment.test.ts tests/product.test.ts tests/advanced.test.ts tests/client.test.ts tests/google.test.ts tests/nine-items.test.ts tests/lan-proxy.test.ts tests/permission-edges.test.ts tests/preparation.test.ts tests/recovery.test.ts tests/recovery-ui.test.ts",
     "test:permissions": "tsx --test tests/permission-edges.test.ts",
     "test:advanced": "tsx --test tests/advanced.test.ts",
     "test:google": "tsx --test tests/google.test.ts",

@@ -1,0 +1,457 @@
+▶ advanced real-PostgreSQL adversarial and load regressions
+  ✔ H01: 100 fresh-activity A1/A2 lock races, alternate queue order and safe retries (11716.821333ms)
+  ✔ H02: 50 fresh 20-group races, late 20th rank and independent q2, forged clocks ignored (39606.898208ms)
+  ✔ H18: join/end both lock orders after password validation; cookie only on committed join (167.092833ms)
+  ✔ H04/H06: post-insert transaction failure rolls back answers, event and sequence before retry/end (88.167333ms)
+  ✔ draft boundaries: all ECMAScript whitespace, Unicode 2000/2001 and preserved rawText (108.366708ms)
+  ✔ draft rate limits: rolling9/10/11, simulated59/60seconds, per-group isolation and spoof resistance (277.027792ms)
+  ✔ draft session idle8h/absolute24h before/after, teacher and member, expiry cannot create submissions (206.5255ms)
+  ✔ H07: role/owner matrix and rejected requests leave activity, source and submissions unchanged (208.105167ms)
+  ✔ H08: WAITING/ACTIVE no interference, no cache counters, concurrent end never yields ACTIVE results (135.92925ms)
+  ✔ H13: mapping edit/start two ordered barriers invalidate old confirmation or freeze it (165.934459ms)
+  ✔ H05 transport: discard committed response, pre-commit disconnect, safe recovery in ACTIVE and ENDED (333.874708ms)
+  ✔ load observation: teacher + 20 groups x 2 API contexts, 100 changes and 300 scoped observations (2686.399292ms)
+✔ advanced real-PostgreSQL adversarial and load regressions (56814.5985ms)
+ℹ H01: 100/100 rounds; alternating A1/A2 first lock waiter; seed=20261107; each retained 1 submission, rank1 and immutable rawText.
+ℹ H02: 50/50 rounds × 20 groups; 1100 accepted rows; q1 ranks1..20, q2 ranks1..2; synthetic date headers never affected authority.
+ℹ Time boundaries advanced using isolated DB timestamps; no wall-clock sleep or production clock changes. Values remain PROPOSED, not joint-approved.
+ℹ 41 real HTTP polling contexts / 100 writes / 300 scoped observations: ack-to-snapshot p95=734.9ms, max=747.8ms. API proxy measurement, not 40 browser windows or exact commit-to-render SLO.
+▶ client transport classifies incomplete responses as unknown, never as accepted
+  ✔ socket closed before headers (17.957333ms)
+  ✔ body stream fails after HTTP200 headers (0.881458ms)
+  ✔ malformed proxy body cannot become a success (0.548083ms)
+  ✔ known rejection and fully received acceptance retain server meaning (0.565583ms)
+✔ client transport classifies incomplete responses as unknown, never as accepted (20.578333ms)
+✔ development HTTP serves the client transport module as JavaScript, outside the API proxy (674.293458ms)
+✔ manual projection reveal discards a delayed old-round response after a new round starts (1.249417ms)
+✖ local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration (992.530917ms)
+✔ Ctrl+C shuts down the dev process group without dumping connection details (1531.858666ms)
+▶ native Google model and mapping preserve all tabs, values and target-only string writes
+  ✔ same parser handles official6/6 and4/6 without fixed production coordinates (60.170833ms)
+  ✔ fingerprint includes unanswered target values, non-target format/formula and dimensions (2.506125ms)
+  ✔ guard prevents original/snapshot writes and non-anchor merge targets (0.689792ms)
+  ✔ unsupported objects are rejected instead of claiming fidelity (0.119041ms)
+✔ native Google model and mapping preserve all tabs, values and target-only string writes (130.562875ms)
+▶ Google OAuth and native product routes with real PostgreSQL, simulated Google transport
+  ✔ teacher-only setup, configured redirect, no plaintext client secret or token in DB/status (9.191875ms)
+  ✔ PKCE/state, callback session binding, single use and exact least scope (21.047ms)
+  ✔ expired bound teacher session cannot authorize Google (5.206375ms)
+  ✔ invalid access-token lifetime is rejected before persistence (0.358458ms)
+  ✔ real product flow import creates whole frozen snapshot and blocks student Google endpoints (149.133833ms)
+  ✔ Google activity routes enforce owner, member role and Origin before remote work (65.759666ms)
+  ✔ concurrent identical import intent copies once; reused intent with changed source rejects (89.586917ms)
+  ✔ copy503 after side effect and ambiguous lookup never create a second copy (75.323125ms)
+  ✔ source copy response lost: pending blocks start/replace, recheck finds one copy without duplicating (109.26825ms)
+  ✔ unanswered targets and original changes cannot leak into completed snapshot; write-response loss verifies by readback (34.889958ms)
+  ✔ snapshot tampering and completed non-target changes stop verification (19.557167ms)
+  ✔ public output folder, permission failure and expired OAuth state never report success (106.740541ms)
+  ✔ grouped two-group product winners stay atomic and copy changed sheet IDs safely (244.576958ms)
+  ✔ definite copy429 can retry safely; missing lost copy never blindly copies again (161.439167ms)
+  ✔ bounded GET429 retry does not expand scopes or mutate any file (107.831375ms)
+  ✔ replacing a native source with Excel restores Excel output and rejects stale Google output (134.233125ms)
+  ✔ native correctness winners split by part and classroom next round preserves old Google output (202.801791ms)
+  ✔ occupied native answer repair writes only completed copy and retains old unanswered cells (138.620375ms)
+  ✔ cancel during OAuth token exchange cannot restore a disconnected connection (3.280084ms)
+  ✔ overscoped grant is rejected; stale refresh cannot resurrect a disconnected account (5.056541ms)
+  ✔ Google refresh credentials remain encrypted and disconnect is local, no shared credentials reused (4.33675ms)
+  ✔ teacher logout succeeds with pending OAuth and cancels callback session binding (2.216833ms)
+✔ Google OAuth and native product routes with real PostgreSQL, simulated Google transport (2665.47375ms)
+▶ B03 proxy transport on loopback only
+  ✔ disabled by default (0.866208ms)
+  ✔ forwards method, path, body, exact Origin and cookies; rewrites only upstream Host (35.597666ms)
+  ✔ truncated upstream response closes the client stream rather than hanging (19.899209ms)
+  ✔ upgrades and relays both directions, including bytes sent with upgrade headers (8.0635ms)
+  ✔ close terminates open upgraded connections and releases listener (0.900542ms)
+  ✔ upstream unavailable returns explicit 503 and recovers after restart (7.828042ms)
+✔ B03 proxy transport on loopback only (93.977084ms)
+✔ B01 dynamic source text is paired to subparts, shifted and missing-text fixtures (171.457375ms)
+✔ B06/B07 zero submissions and partial judging never invent accuracy or winners (0.325584ms)
+▶ nine-item integration: classroom rounds, judgement publication, CSV, export and projection
+  ✖ B01 off/on DTO and B09 persisted mapping/settings, student cannot change settings (385.830708ms)
+  ✖ B02 speed retains atomic first answer and separate all-valid CSV (2.473292ms)
+  ✖ B08 pending next round preserves classroom credentials, member view and historical exports (2.061834ms)
+  ✖ B05 before publication all member/results/projection/download routes stay private (0.235125ms)
+  ✖ B05 B06 B07 part-specific winners, blocked earlier unjudged, all-wrong and partial accuracy (0.1505ms)
+  ✖ B02 B06 actual per-part Excel values, CSV judgement/unjudged and history retention (0.121792ms)
+  ✖ B03 B04 safe public projection and explicit LAN-only join URL configuration (0.158291ms)
+  ✔ B01 identical off/on submissions preserve rank and every completed workbook entry (425.372125ms)
+  ✔ B05 publish versus correction has both authoritative lock orders, no unlocked result (348.576625ms)
+  ✖ B08 restart retains members, publication and old-round downloads (119.456208ms)
+✖ nine-item integration: classroom rounds, judgement publication, CSV, export and projection (2177.503125ms)
+✖ B08 non-destructive 004 to 005 migration preserves legacy source, submissions, sessions and encrypted Google grant (640.682959ms)
+▶ bonus API permission and revoked-session matrix preserves business data
+  ✔ WAITING: anonymous (17.475ms)
+  ✔ WAITING: member (9.034ms)
+  ✔ WAITING: foreign owner (17.995916ms)
+  ✔ WAITING: logged out (11.181625ms)
+  ✔ WAITING: idle expired (11.366792ms)
+  ✔ ACTIVE: anonymous (10.826083ms)
+  ✔ ACTIVE: member (8.009125ms)
+  ✔ ACTIVE: foreign owner (11.243625ms)
+  ✔ ACTIVE: logged out (8.11625ms)
+  ✔ ACTIVE: idle expired (8.151292ms)
+  ✔ ENDED: anonymous (6.960542ms)
+  ✔ ENDED: member (6.310667ms)
+  ✔ ENDED: foreign owner (9.334917ms)
+  ✔ ENDED: logged out (5.065583ms)
+  ✔ ENDED: idle expired (5.469209ms)
+✔ bonus API permission and revoked-session matrix preserves business data (1581.200333ms)
+▶ teacher preparation: native prompts, draft recovery and review before start
+  ✔ native checkbox previews each part and persists without Google writes (57.501ms)
+  ✔ polling preserves edits; replacing source clears stale draft even when saved flag stays false (5.001625ms)
+  ✔ failed save retains draft, reports error and releases save state (4.186042ms)
+  ✔ missing Google text falls back to question number (1.919ms)
+  ✔ review comes before start; unsaved settings explain block and cannot start (3.476292ms)
+✔ teacher preparation: native prompts, draft recovery and review before start (148.433292ms)
+▶ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export
+  ✔ official single 6/6 and grouped 4/6, marker cells are not answer targets (0.692375ms)
+  ✔ row/column shifts and renamed sheet use newly detected addresses (40.096042ms)
+  ✔ unseen question count and header location are parsed from structure (11.592375ms)
+  ✔ overlap, out of bounds, non-answer and formula targets reject (140.749458ms)
+  ✔ winner text, formulas-as-text, leading zero/newline and untouched ZIP entries (156.326625ms)
+  ✔ bad archives/macros/oversized expansion reject and CSV text is safe (472.422667ms)
+✔ dynamic official/shifted/unseen workbooks, safe correction and byte-preserving export (959.5055ms)
+▶ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races
+  ✔ teacher bootstrap, count limits, no partial groups, independent credentials (248.744833ms)
+  ✔ teacher privilege, cross-owner/cross-activity and Origin isolation (38.408833ms)
+  ✔ official dynamic import and invalid mapping never confirms (76.923917ms)
+  ✔ not-started/blank reject, atomic same-group first answer, no overwrite (25.087708ms)
+  ✔ student DTO stays identical when other group submits; subsequent rank retained (9.739ms)
+  ✔ mapping/source frozen, end locks, existing result sessions and no late membership (58.576208ms)
+  ✔ completed workbook/CSV reflect only first answers and preserve original (34.079125ms)
+  ✔ grouped answer is one atomic submission, all parts from same winner (154.602291ms)
+  ✔ submission/end both serialized orders use independent DB connections and barrier (276.242208ms)
+  ✔ rate-limit 9/10/11, expiry and application role cannot overwrite accepted answers (19.716ms)
+  ✔ normal database restart retains sessions, phase, source and result/export semantics (114.25875ms)
+✔ real PostgreSQL teacher + A1/A2 + B1 product workflow and authoritative races (1968.762666ms)
+▶ teacher recovery UI
+  ✔ delete requires explicit confirmation; trash can restore and active deletion stays disabled (77.72875ms)
+  ✔ folder picker starts at Drive root; UI names cloud storage and exposes My Drive link (6.132875ms)
+  ✔ automatic mapping suggestion requires old-answer acknowledgement before save and confirm (13.115834ms)
+✔ teacher recovery UI (170.658667ms)
+✔ occupied answer recovery protects original, formulas and question text (212.164667ms)
+▶ reversible activity trash and mapping repair with real PostgreSQL
+  ✔ teacher-only, owner and Origin gates reject deletion (41.622625ms)
+  ✔ trash hides all entry points and restore retains original groups and session (23.100958ms)
+  ✔ repair is a proposal, explicit confirmation enables start; active deletion blocked (160.693708ms)
+✔ reversible activity trash and mapping repair with real PostgreSQL (1237.859625ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 110
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57565.336333
+
+✖ failing tests:
+
+test at tests/environment.test.ts:23:1
+✖ local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration (992.530917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '001_environment',
+      '002_quizflow',
+      '003_google',
+      '004_google_session_cleanup',
+      '005_classroom_rounds',
+  +   '006_activity_trash'
+    ]
+  
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/environment.test.ts:43:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '001_environment', '002_quizflow', '003_google', '004_google_session_cleanup', '005_classroom_rounds', '006_activity_trash' ],
+    expected: [ '001_environment', '002_quizflow', '003_google', '004_google_session_cleanup', '005_classroom_rounds' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/nine-items.test.ts:39:10
+✖ B01 off/on DTO and B09 persisted mapping/settings, student cannot change settings (385.830708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        enabled: true,
+        id: '9574d7ea-75b2-474b-87bc-dff26a93237b',
+        label: '1',
+  ...
+            prompt: '根據文章第一段，小明升級的電腦「大腦」硬體，其英文簡稱是什麼？',
+  +         replaceExisting: false,
+            sheet: '學習單',
+            target: 'H6'
+          },
+          {
+            id: 'dc8b57be-92e6-4a5e-9bc0-e749fcc1803b',
+            label: '2',
+            prompt: '而他安裝的 Windows 負責管理電腦的軟硬體資源，這種系統軟體統稱為什麼？',
+  +         replaceExisting: false,
+            sheet: '學習單',
+            target: 'H5'
+          }
+        ]
+      },
+  ...
+            prompt: '為了處理角色移動，小明設計了步驟明確的邏輯，這在程式設計中稱為什麼？',
+  +         replaceExisting: false,
+            sheet: '學習單',
+            target: 'H8'
+          },
+          {
+            id: 'd8cc6479-aba1-4343-bc92-37d129dad153',
+            label: '2',
+            prompt: '而他用來實作「上一步／復原」功能，採用了「後進先出」機制的資料結構，中文稱為什麼？',
+  +         replaceExisting: false,
+            sheet: '學習單',
+            target: 'H9'
+          }
+        ]
+      },
+  ...
+            prompt: '無論小明寫的高階語言多麼複雜，最終都會被轉換成由數字 1 和哪一個數字構成的二進位訊號？',
+  +         replaceExisting: false,
+            sheet: '學習單',
+            target: 'G11'
+          }
+        ]
+      },
+  ...
+            prompt: '專案最後的連線失敗，是因為小明的筆電沒有成功取得一組在網路世界中用來辨識身分的獨一無二之編碼，這個號碼被稱為什麼位址？',
+  +         replaceExisting: false,
+            sheet: '學習單',
+            target: 'G13'
+          }
+        ]
+      }
+  
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:45:77)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:39:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: '9574d7ea-75b2-474b-87bc-dff26a93237b', label: '1', parts: [Array], enabled: true }, { id: '4da0c518-9c23-4c92-904c-5e4c6da0030b', label: '2', parts: [Array], enabled: true }, { id: '0930f5a4-7dde-404a-bbdb-d8ddd4e7236b', label: '3', parts: [Array], enabled: true }, { id: '5ee961ae-93e0-45a5-bba8-243183476028', label: '4', parts: [Array], enabled: true } ],
+    expected: [ { id: '9574d7ea-75b2-474b-87bc-dff26a93237b', label: '1', parts: [Array], enabled: true }, { id: '4da0c518-9c23-4c92-904c-5e4c6da0030b', label: '2', parts: [Array], enabled: true }, { id: '0930f5a4-7dde-404a-bbdb-d8ddd4e7236b', label: '3', parts: [Array], enabled: true }, { id: '5ee961ae-93e0-45a5-bba8-243183476028', label: '4', parts: [Array], enabled: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/nine-items.test.ts:48:10
+✖ B02 speed retains atomic first answer and separate all-valid CSV (2.473292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:48:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/nine-items.test.ts:57:10
+✖ B08 pending next round preserves classroom credentials, member view and historical exports (2.061834ms)
+  AssertionError [ERR_ASSERTION]: {"code":"RESULTS_UNPUBLISHED","message":"請先結束並公布這一輪"}
+  
+  409 !== 200
+  
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:58:86)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:57:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/nine-items.test.ts:68:10
+✖ B05 before publication all member/results/projection/download routes stay private (0.235125ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'plan')
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:69:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:68:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/nine-items.test.ts:78:10
+✖ B05 B06 B07 part-specific winners, blocked earlier unjudged, all-wrong and partial accuracy (0.1505ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:79:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:78:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/nine-items.test.ts:92:10
+✖ B02 B06 actual per-part Excel values, CSV judgement/unjudged and history retention (0.121792ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:93:57)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:92:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/nine-items.test.ts:97:10
+✖ B03 B04 safe public projection and explicit LAN-only join URL configuration (0.158291ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:98:59)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:97:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/nine-items.test.ts:121:10
+✖ B08 restart retains members, publication and old-round downloads (119.456208ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:122:202)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:121:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/nine-items.test.ts:127:1
+✖ B08 non-destructive 004 to 005 migration preserves legacy source, submissions, sessions and encrypted Google grant (640.682959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      questions: [
+        {
+          enabled: true,
+          id: '951c6b38-b537-4dde-b321-60e6d2d1a287',
+  ...
+            {
+  -           existingAnswer: undefined,
+              id: '81bf8bee-d37b-445b-9142-0777f2de39af',
+              label: '1',
+              merge: 'G5:H5',
+              prompt: '電腦系統中負責執行程式指令、處理資料的核心硬體元件，通常被稱為電腦的大腦，它的英文縮寫是什麼？',
+              sheet: '學習單',
+  -           suggestedTarget: undefined,
+              target: 'G5'
+            }
+          ]
+        },
+        {
+  ...
+            {
+  -           existingAnswer: undefined,
+              id: '1c290bea-ae5d-48f5-a641-62175513ed2e',
+              label: '1',
+              merge: 'G7:H7',
+              prompt: '電腦底層處理的所有資料與指令，最終都會轉換為由數字 1 與哪一個數字所組成的二進位 (Binary) 系統？',
+              sheet: '學習單',
+  -           suggestedTarget: undefined,
+              target: 'G7'
+            }
+          ]
+        },
+        {
+  ...
+            {
+  -           existingAnswer: undefined,
+              id: 'b6fa42ce-60e9-4d9e-8c5e-2afe75c3fc38',
+              label: '1',
+              merge: 'G9:H9',
+              prompt: '在網際網路中，每一台連上網路的設備都需要一個獨一無二的識別號碼以便互相通訊，這個號碼被稱為什麼位址 (Address)？',
+              sheet: '學習單',
+  -           suggestedTarget: undefined,
+              target: 'G9'
+            }
+          ]
+        },
+        {
+  ...
+            {
+  -           existingAnswer: undefined,
+              id: 'bc974ad2-0257-4201-867a-05079467efb3',
+              label: '1',
+              merge: 'G11:H11',
+              prompt: '負責管理電腦硬體資源並提供應用程式執行環境的系統軟體（例如 Windows、macOS 或 Linux），我們統稱為什麼？',
+              sheet: '學習單',
+  -           suggestedTarget: undefined,
+              target: 'G11'
+            }
+          ]
+        },
+        {
+  ...
+            {
+  -           existingAnswer: undefined,
+              id: '25a4530a-5969-4129-a201-93b10187d413',
+              label: '1',
+              merge: 'G13:H13',
+              prompt: '有一種資料結構的特性是「後進先出」(Last-In, First-Out, LIFO)，就像是疊盤子一樣，最後放上去的盤子會最先被拿走，這種資料結構稱為什麼？',
+              sheet: '學習單',
+  -           suggestedTarget: undefined,
+              target: 'G13'
+            }
+          ]
+        },
+        {
+  ...
+            {
+  -           existingAnswer: undefined,
+              id: '46a4c86f-5f64-45f3-a994-cf2fd0361521',
+              label: '1',
+              merge: 'G15:H15',
+              prompt: '在撰寫程式時，解決特定問題的明確步驟與規則集合，我們稱之為什麼 (Algorithm)？',
+              sheet: '學習單',
+  -           suggestedTarget: undefined,
+              target: 'G15'
+            }
+          ]
+        }
+      ],
+  
+      at TestContext.<anonymous> (/Users/huangming-yi/Documents/ChatGPT/軟體工程/QuizFlow-OpenSpec-lan-uuid-fix/tests/nine-items.test.ts:136:319)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { sheets: [ [Object] ], warnings: [], questions: [ [Object], [Object], [Object], [Object], [Object], [Object] ] },
+    expected: { questions: [ [Object], [Object], [Object], [Object], [Object], [Object] ], sheets: [ [Object] ], warnings: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
