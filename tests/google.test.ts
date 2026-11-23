@@ -53,9 +53,13 @@ test('Google OAuth and native product routes with real PostgreSQL, simulated Goo
   await t.test('native correctness winners split by part and classroom next round preserves old Google output',async()=>{
    const x=await create('grouped');assert.equal(x.op.status,'verified');const info=(await call('GET',`/api/activities/${x.id}/join-info`,undefined,T)).json(),members=[];
    for(const group of info.groups)members.push(cookie(await call('POST','/api/member/session',{code:info.code,groupName:group.name,password:group.password})));
-   assert.equal((await call('PUT',`/api/activities/${x.id}/settings`,{mode:'correctness',showText:true},T)).statusCode,422);
-   assert.equal((await call('PUT',`/api/activities/${x.id}/settings`,{mode:'correctness',showText:false},T)).statusCode,200);await call('POST',`/api/activities/${x.id}/mapping-confirm`,{},T);await call('POST',`/api/activities/${x.id}/start`,{},T);
-   const q=(await call('GET',`/api/activities/${x.id}/snapshot`,undefined,T)).json().questions[0];
+   const hidden=(await call('GET',`/api/activities/${x.id}/snapshot?view=member`,undefined,members[0])).json();assert.equal(hidden.showText,false);assert.ok(hidden.questions.every((q:any)=>q.parts.every((p:any)=>p.prompt===undefined)));
+   assert.equal((await call('PUT',`/api/activities/${x.id}/settings`,{mode:'correctness',showText:true},T)).statusCode,200);
+   const visible=(await call('GET',`/api/activities/${x.id}/snapshot?view=member`,undefined,members[0])).json();assert.equal(visible.showText,true);assert.ok(visible.questions[0].parts[0].prompt.includes('大腦'));assert.ok(visible.questions[0].parts[1].prompt.includes('Windows'));assert.equal(visible.questions[0].parts[0].target,undefined);assert.equal(visible.plan,undefined);assert.equal(visible.results,undefined);
+   assert.equal((await call('PUT',`/api/activities/${x.id}/settings`,{mode:'correctness',showText:false},T)).statusCode,200);
+   assert.ok((await call('GET',`/api/activities/${x.id}/snapshot?view=member`,undefined,members[0])).json().questions.every((q:any)=>q.parts.every((p:any)=>p.prompt===undefined)));
+   assert.equal((await call('PUT',`/api/activities/${x.id}/settings`,{mode:'correctness',showText:true},T)).statusCode,200);await call('POST',`/api/activities/${x.id}/mapping-confirm`,{},T);await call('POST',`/api/activities/${x.id}/start`,{},T);
+   const q=(await call('GET',`/api/activities/${x.id}/snapshot`,undefined,T)).json().questions[0];assert.equal((await call('PUT',`/api/activities/${x.id}/settings`,{mode:'correctness',showText:false},T)).statusCode,409);
    for(let i=0;i<2;i++)assert.equal((await call('POST',`/api/activities/${x.id}/questions/${q.id}/submissions`,{roundId:x.id,requestId:randomUUID(),answers:{[q.parts[0].id]:i?'B later':'=1+1',[q.parts[1].id]:i?'001\nB勝出':'A錯'}},members[i])).statusCode,200);
    await call('POST',`/api/activities/${x.id}/end`,{},T);assert.equal((await call('POST',`/api/activities/${x.id}/export/sheets`,{},T)).statusCode,409);
    const rows=(await call('GET',`/api/activities/${x.id}/snapshot`,undefined,T)).json().results;
