@@ -21,3 +21,11 @@
 ## 交付界線
 
 分支feat/workspace-join-submit-fix接續PR #10，已先pull遠端main並確認無更上游更新；保留前段修正，不覆寫未合併工作。依使用者要求先commit/push，再以原資料與LAN重啟。既有未送草稿需先複製後刷新舊頁。實際重啟核對於完成後補記。
+
+### 實際交付
+
+- 程式提交b69a78c已push，PR #11已Ready，base為PR #10分支以保留清楚diff；未merge或關閉任何PR。
+- 正常停止舊服務，原資料已停機備份到本機私有.local-backups（未上傳），再將執行目錄切到feat/workspace-join-submit-fix。沿用QF_DATA_DIR=/Users/huangming-yi/.quizflow-local/1e0ae7a5d25d、Google設定與LAN192.168.0.89:5173，沒有migration。
+- pnpm dev顯示environment ready；/api/health=ok/database ready、LAN /api/session HTTP200；實際Vite /client-uuid.ts確認getRandomValues、/activity-list.tsx確認JoinInfoPanel均已載入。
+- 11張資料表與config.json／teacher-password.txt的更新前後簽章相同（排除session存取時間）；未代送原活動答案、未變更活動階段、未動Google來源與輸出。
+- 工作目錄乾淨。舊卡住分頁需先複製未送草稿，再重新整理或從工作台開新組別入口；不會自動補送未知答案。
