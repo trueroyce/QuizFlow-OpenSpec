@@ -7,3 +7,5 @@
 不對真Google產生測試檔、不修改真活動；整合回歸使用FakeGoogle與獨立PostgreSQL。
 
 新增資訊頁只校驗位置、尺寸、文字／公式與note，不比較Google自動提供的預設頁面／列欄／文字格式；原學習單各頁仍完整比對格式與非目標內容。
+
+若舊格式completed操作仍pending/unknown，禁止建立新版，必須先重新查證，避免跨版本重複副本。

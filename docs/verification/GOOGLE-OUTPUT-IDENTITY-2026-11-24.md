@@ -9,3 +9,7 @@
 驗證：完整143/143回歸通過（約56.4秒）；後續預設格式正規化調整，Google相關31/31重新通過、TypeScript/Vite build與OpenSpec strict通過。文件檢查22/22通過。測試含實際獨立PostgreSQL與模擬Google transport，覆蓋來源不改、回覆丟失不重寫、無答案亦有資訊、舊journal、新／舊成品保留、下一輪仍使用原班級活動碼、metadata竄改、名稱以=開頭、同名頁與20頁邊界。未操作真Google試算表或真活動答案，不能冒稱真雲端驗收。
 
 證據：google-output-identity-full-tests.txt與google-output-identity-google-tests.txt。服務更新將保留原活動、答案、Google設定及LAN，完成後補記。SpecKit由整合者另行同步。
+
+更新紀錄：功能commit 2df850e已push，Ready PR #14。原服務完整離線備份後切換feat/google-output-identity，沿用QF_DATA_DIR及LAN。重啟health為ok/database ready，LAN session HTTP200。第一次簽章比對時activities/questions/activity_events不同：題數102→108、事件79→80，已有活動進入ACTIVE；其餘8表（含44筆答案）及本機設定／授權檔簽章相同，不能宣稱當次11表完全一致。未執行任何真活動匯入／開始／提交，保留當下使用中的資料、不回復舊快照。
+
+最後補強舊格式pending/unknown操作需先查證，再建立新版；重新Google31/31與build通過。
