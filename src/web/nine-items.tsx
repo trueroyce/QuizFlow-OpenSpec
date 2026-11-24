@@ -1,4 +1,4 @@
-import {ProjectionLive} from './projection-display';
+import {ProjectionLive,ProjectionJoin} from './projection-display';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {canRevealProjectionResult,projectionResultGate} from './projection-state';
 import {api} from './client-api';
@@ -55,5 +55,5 @@ export function Projection({id,renderResults}:{id:string;renderResults:(s:any)=>
   catch(e){if(gate.current.accepts(ticket,ticket))setError((e as Error).message);}
  }
  if(!state)return <main className="projection"><h1>課堂投影</h1><p>{error||'正在同步活動階段…'}</p></main>;
- return <main className="projection"><header><span>QuizFlow · 第{state.roundNumber}輪</span><h1>{state.phase==='WAITING'?'準備加入':state.phase==='ACTIVE'?'一起思考，自由選題':state.published?'本輪已結束':'收件結束，等待老師公布'}</h1></header>{error&&<p role="alert">連線中斷，正在恢復；目前畫面可能不是最新狀態。</p>}{state.phase==='WAITING'?<><p>活動碼</p><strong className="project-code">{state.code}</strong>{state.qr?<img src={state.qr} alt="加入活動QR" width="280" height="280"/>:<p>{state.reason}</p>}<ol><li>開啟加入頁並輸入活動碼</li><li>選自己的組別</li><li>輸入老師提供的組別密碼</li></ol></>:state.phase==='ACTIVE'?<p>所有題目已開放。請與組員討論，填妥整題再送出。</p>:<p>{state.published?'老師可選擇切換到本輪結果。':'請稍候，勝出與判定尚未公布；原始答案依教師投影設定顯示。'}</p>}{!error&&<ProjectionLive state={state}/>} {!error&&canRevealProjectionResult(state,state)&&<button className="primary" onClick={showPublishedResult}>手動顯示已公布結果</button>}{!error&&result?.id===id&&canRevealProjectionResult(state,result.value)&&<>{!state.projectionOptions?.showAnswers&&<p>結果已公布；學生原始答案依教師設定隱藏。</p>}{renderResults(result.value)}</>}</main>;
+ return <main className="projection"><header className="projection-header"><div className="projection-heading"><span>QuizFlow · 第{state.roundNumber}輪</span><h1>{state.phase==='WAITING'?'準備加入':state.phase==='ACTIVE'?'一起思考，自由選題':state.published?'本輪已結束':'收件結束，等待老師公布'}</h1></div><ProjectionJoin state={state}/></header>{error&&<p role="alert">連線中斷，正在恢復；目前畫面可能不是最新狀態。</p>}{state.phase==='WAITING'?<><ol><li>開啟加入頁並輸入活動碼</li><li>選自己的組別</li><li>輸入老師提供的組別密碼</li></ol></>:state.phase==='ACTIVE'?<p>所有題目已開放。請與組員討論，填妥整題再送出。</p>:<p>{state.published?'老師可選擇切換到本輪結果。':'請稍候，勝出與判定尚未公布；原始答案依教師投影設定顯示。'}</p>}{!error&&<ProjectionLive state={state}/>} {!error&&canRevealProjectionResult(state,state)&&<button className="primary" onClick={showPublishedResult}>手動顯示已公布結果</button>}{!error&&result?.id===id&&canRevealProjectionResult(state,result.value)&&<>{!state.projectionOptions?.showAnswers&&<p>結果已公布；學生原始答案依教師設定隱藏。</p>}{renderResults(result.value)}</>}</main>;
 }

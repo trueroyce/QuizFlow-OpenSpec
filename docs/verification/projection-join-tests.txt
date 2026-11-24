@@ -1,0 +1,37 @@
+✔ B01 dynamic source text is paired to subparts, shifted and missing-text fixtures (87.103209ms)
+✔ B06/B07 zero submissions and partial judging never invent accuracy or winners (0.261ms)
+▶ nine-item integration: classroom rounds, judgement publication, CSV, export and projection
+  ✔ B01 off/on DTO and B09 persisted mapping/settings, student cannot change settings (302.253791ms)
+  ✔ B02 speed retains atomic first answer and separate all-valid CSV (32.753041ms)
+  ✔ B08 pending next round preserves classroom credentials, member view and historical exports (40.791542ms)
+  ✔ B05 before publication all member/results/projection/download routes stay private (16.619083ms)
+  ✔ B05 B06 B07 part-specific winners, blocked earlier unjudged, all-wrong and partial accuracy (27.010334ms)
+  ✔ B02 B06 actual per-part Excel values, CSV judgement/unjudged and history retention (27.723125ms)
+  ✔ B03 B04 safe public projection and explicit LAN-only join URL configuration (15.562833ms)
+  ✔ B01 identical off/on submissions preserve rank and every completed workbook entry (224.994334ms)
+  ✔ B05 publish versus correction has both authoritative lock orders, no unlocked result (217.2255ms)
+  ✔ B08 restart retains members, publication and old-round downloads (78.896292ms)
+✔ nine-item integration: classroom rounds, judgement publication, CSV, export and projection (1625.845416ms)
+✔ B08 non-destructive 004 to 005 migration preserves legacy source, submissions, sessions and encrypted Google grant (515.348125ms)
+▶ projection teacher disclosure with real PostgreSQL
+  ✔ defaults disclose no prompt/status/answers; settings owner, role, Origin and shape checked (37.821292ms)
+  ✔ projection prompt independent of student text; safe focused question DTO (37.690166ms)
+  ✔ teacher opts into submission notices; answers absent from API until explicitly enabled (13.450083ms)
+  ✔ answer switch applies after publication too; revoking display removes payload (40.886292ms)
+  ✔ new round resets disclosure and cannot show previous round answers (30.729291ms)
+✔ projection teacher disclosure with real PostgreSQL (884.921958ms)
+✔ projection display switch invalidates delayed published results (0.136125ms)
+✔ projection controls and question/submission view DOM (62.6785ms)
+▶ teacher recovery UI
+  ✔ delete requires explicit confirmation; trash can restore and active deletion stays disabled (34.821625ms)
+  ✔ folder picker starts at Drive root; UI names cloud storage and exposes My Drive link (2.482125ms)
+  ✔ automatic mapping suggestion requires old-answer acknowledgement before save and confirm (8.375709ms)
+✔ teacher recovery UI (97.601166ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2653.349875
