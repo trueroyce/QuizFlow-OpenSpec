@@ -9,3 +9,5 @@ ProjectionJoin放入header，WAITING／ACTIVE顯示、ENDED隱藏。桌面sticky
 實際瀏覽器合成活動確認六題三欄完整題文與右上QR／活動碼／連結同時可見；既有合成答案未新增或更改。證據保存在本機「投影題目與QR加入資訊_合成驗證_2026-11-24.jpg」。隔離預覽5174已停止，未操作真活動、未宣稱實體手機掃碼驗收。
 
 部署只需同步前端並重新整理投影；本次無後端變更，不需重啟或中斷現有活動。正式同步後補記。
+
+正式前端已同步功能commit 98a07e1，Ready PR https://github.com/trueroyce/QuizFlow-OpenSpec/pull/15 。原5173服務持續運作，未停止／重啟、未更改任何活動資料或Google／LAN設定。請重新整理投影頁套用新header。
