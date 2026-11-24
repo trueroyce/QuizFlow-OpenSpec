@@ -13,3 +13,5 @@
 更新紀錄：功能commit 2df850e已push，Ready PR #14。原服務完整離線備份後切換feat/google-output-identity，沿用QF_DATA_DIR及LAN。重啟health為ok/database ready，LAN session HTTP200。第一次簽章比對時activities/questions/activity_events不同：題數102→108、事件79→80，已有活動進入ACTIVE；其餘8表（含44筆答案）及本機設定／授權檔簽章相同，不能宣稱當次11表完全一致。未執行任何真活動匯入／開始／提交，保留當下使用中的資料、不回復舊快照。
 
 最後補強舊格式pending/unknown操作需先查證，再建立新版；重新Google31/31與build通過。
+
+最終部署：c57db94套用後重新啟動，以最後停止前的最新資料為基準，11張表與本機設定／憑證檔簽章完全相同（不計sessions.last_seen及既有顯示override欄），health ok/database ready、LAN session HTTP200。Ready PR https://github.com/trueroyce/QuizFlow-OpenSpec/pull/14 。
