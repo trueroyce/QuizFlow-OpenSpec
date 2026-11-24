@@ -6,6 +6,8 @@
 
 2026-11-23補充：本次使用者明確要求OpenSpec原生Google題組可開啟題文，取代下述歷史Excel-only限制；新Change為`google-prompts-review-flow`，SpecKit同步待整合者核對。換來源會清除舊來源未存模式／題文草稿；「開始全部題目」位於答案格核對區之後，停用時說明原因。
 
+2026-11-24補充：活動列表新增「刪除活動」與「查看已刪除活動／復原活動」。進行中或Google待查操作不能刪。雲端輸出從我的雲端硬碟主層選取，Excel下載仍依瀏覽器設定。映射空白時按「自動修復答案格」；已有舊答案須勾選只在完成副本覆寫，再確認映射。公式或不明欄位請校正或取消勾選題目。原件與快照不清空。
+
 ## 啟動與版本
 
 沿用README的Node24.22.1、pnpm11.25.0及平台安裝方式，先`pnpm install --frozen-lockfile`、`pnpm build`，再`pnpm dev`；預設Web127.0.0.1:5173、API3000、DB55432。正常Ctrl+C停止，資料目錄與加密金鑰保留。新的005 migration自動套用，舊活動成為第一輪，舊session／source／submissions／Google加密資料保留；不要刪庫。

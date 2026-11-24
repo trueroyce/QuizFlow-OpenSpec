@@ -4,9 +4,9 @@ import { zipSync } from 'fflate';
 import { randomUUID } from 'node:crypto';
 import { posix } from 'node:path';
 import { AppError, requireValue, developmentLimits as limits, digest } from './security.js';
-export interface Part { id:string; label:string; sheet:string; target:string; merge?:string; prompt?:string; }
+export interface Part { id:string; label:string; sheet:string; target:string; merge?:string; prompt?:string; suggestedTarget?:string; existingAnswer?:string; replaceExisting?:boolean; }
 export interface Question {id:string;label:string;parts:Part[];enabled:boolean;}
-export interface SheetPreview {name:string;columns:number;rows:{number:number;cells:{address:string;text:string;colSpan?:number;rowSpan?:number;covered?:boolean}[]}[];allowedTargets:string[];}
+export interface SheetPreview {name:string;columns:number;rows:{number:number;cells:{address:string;text:string;colSpan?:number;rowSpan?:number;covered?:boolean}[]}[];allowedTargets:string[];occupiedTargets?:string[];}
 export interface Plan {questions:Question[];sheets:SheetPreview[];warnings:string[];}
 const text=(value:ExcelJS.CellValue):string=>typeof value==='object'&&value!==null ? ('richText' in value?value.richText.map(x=>x.text).join(''):('text' in value?String(value.text):'')):String(value??'');
 const blank=(cell:ExcelJS.Cell)=>!cell.formula && (cell.value===null||cell.value===undefined||/^\s*(?:_{2,}|\{\{[^}]*\}\}|\[answer[^\]]*\])\s*$/i.test(text(cell.value)));
@@ -38,7 +38,7 @@ function mergeFor(sheet:ExcelJS.Worksheet,address:string){return sheet.model.mer
 export async function parseWorkbook(buffer:Buffer):Promise<Plan> {
  const {workbook}=await load(buffer);const plan:Plan={questions:[],sheets:[],warnings:[]};
  for(const sheet of workbook.worksheets){
-  const preview:SheetPreview={name:sheet.name,columns:Math.min(sheet.columnCount,40),rows:[],allowedTargets:[]};
+  const preview:SheetPreview={name:sheet.name,columns:Math.min(sheet.columnCount,40),rows:[],allowedTargets:[],occupiedTargets:[]};
   let numberColumn=0,questionColumn=0,answerColumn=0,answerEnd=0,current:Question|undefined,questionAnchor=0;
   sheet.eachRow((row,rowNumber)=>{
    const anchors:ExcelJS.Cell[]=[];row.eachCell(cell=>{if(!cell.isMerged||cell.address===cell.master.address)anchors.push(cell);});
@@ -56,12 +56,12 @@ export async function parseWorkbook(buffer:Buffer):Promise<Plan> {
    if(!current || (rowNumber!==questionAnchor&&!continuation))return;
    const start=partMarker?answerColumn+1:answerColumn;
    if(start>answerEnd){plan.warnings.push(`${sheet.name} 第 ${current.label} 題沒有可辨識的答案欄`);return;}
-   const candidates:string[]=[];
-   for(let col=start;col<=answerEnd;col++){const c=row.getCell(col).master;if(Number(c.col)<start||!blank(c))continue;if(!candidates.includes(c.address))candidates.push(c.address);}
-   preview.allowedTargets.push(...candidates.filter(x=>!preview.allowedTargets.includes(x)));
+   const candidates:string[]=[],occupied:string[]=[];
+   for(let col=start;col<=answerEnd;col++){const c=row.getCell(col).master;if(Number(c.col)<start)continue;if(blank(c)){if(!candidates.includes(c.address))candidates.push(c.address);}else if(!c.formula&&['string','number','boolean'].includes(typeof c.value)&&!occupied.includes(c.address))occupied.push(c.address);}
+   preview.allowedTargets.push(...candidates.filter(x=>!preview.allowedTargets.includes(x)));preview.occupiedTargets!.push(...occupied.filter(x=>!preview.occupiedTargets!.includes(x)));
    const promptCell=questionColumn>numberColumn&&questionColumn<answerColumn?row.getCell(questionColumn).master:undefined;const prompt=promptCell&&!promptCell.formula&&Number(promptCell.row)===rowNumber?text(promptCell.value).trim().slice(0,4000):'';
-   const target=candidates[0]??'';current.parts.push({prompt:prompt||undefined,id:randomUUID(),label:partMarker?partMarker[1]:String(current.parts.length+1),sheet:sheet.name,target,merge:target?mergeFor(sheet,target):undefined});
-   if(!target)plan.warnings.push(`${sheet.name} 第 ${current.label} 題答案區含既有內容或公式，需校正`);
+   const target=candidates[0]??'',suggestedTarget=!target&&occupied.length===1?occupied[0]:undefined;current.parts.push({...(suggestedTarget?{suggestedTarget,existingAnswer:text(sheet.getCell(suggestedTarget).value).slice(0,120)}:{}),prompt:prompt||undefined,id:randomUUID(),label:partMarker?partMarker[1]:String(current.parts.length+1),sheet:sheet.name,target,merge:target?mergeFor(sheet,target):undefined});
+   if(!target)plan.warnings.push(`${sheet.name} 第 ${current.label} 題答案區含既有內容或公式，請用自動修復建議；公式或不明欄位需手動校正或排除此題`);
   });
   if(preview.rows.length)plan.sheets.push(preview);
  }
@@ -72,7 +72,7 @@ export async function parseWorkbook(buffer:Buffer):Promise<Plan> {
 }
 export async function validateMapping(buffer:Buffer,original:Plan,proposed:unknown):Promise<Plan>{
  requireValue(proposed&&typeof proposed==='object'&&Array.isArray((proposed as Plan).questions),'MAPPING_INVALID');
- const {workbook}=await load(buffer);const incoming=(proposed as Plan).questions;
+ const {workbook}=await load(buffer);const policy=await parseWorkbook(buffer);const incoming=(proposed as Plan).questions;
  requireValue(incoming.length===original.questions.length,'MAPPING_INVALID',422,'題目結構不可任意改寫');
  const result:Plan={...original,questions:[],warnings:[]};const used=new Set<string>(),labels=new Set<string>();
  for(const old of original.questions){const q=incoming.find(x=>x.id===old.id);requireValue(q&&q.parts?.length===old.parts.length&&typeof q.enabled==='boolean','MAPPING_INVALID');
@@ -85,12 +85,18 @@ export async function validateMapping(buffer:Buffer,original:Plan,proposed:unkno
    const match=/^([A-Z]+)(\d+)$/.exec(a1)!;const col=[...match[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
    requireValue(Number(match[2])<=sheet.rowCount&&col<=sheet.columnCount,'MAPPING_INVALID',422,'答案格超出工作表範圍');
    const cell=sheet.getCell(a1).master;const key=sheet.name+'!'+cell.address;
-   requireValue(original.sheets.find(x=>x.name===sheet.name)?.allowedTargets.includes(cell.address)&&blank(cell),'MAPPING_INVALID',422,'只能選取已辨識答案區的空白／佔位格，不能覆寫題目、標記或公式');
+   const area=policy.sheets.find(x=>x.name===sheet.name),replaceExisting=area?.occupiedTargets?.includes(cell.address)&&!cell.formula&&target.replaceExisting===true;requireValue(area?.allowedTargets.includes(cell.address)&&blank(cell)||replaceExisting,'MAPPING_INVALID',422,'請使用辨識到的答案格；舊答案須勾選只在完成副本覆寫，公式／題目不可覆寫');
    requireValue(!used.has(key),'MAPPING_INVALID',422,'有多個答案指向同一個儲存格或合併範圍');used.add(key);
-   parts.push({...part,sheet:sheet.name,target:cell.address,merge:mergeFor(sheet,cell.address)});
+   const {replaceExisting:_previousConsent,existingAnswer:_previousValue,suggestedTarget:_previousSuggestion,...base}=part;parts.push({...base,sheet:sheet.name,target:cell.address,...(replaceExisting?{replaceExisting:true,existingAnswer:text(cell.value).slice(0,120)}:{}),merge:mergeFor(sheet,cell.address)});
   }result.questions.push({...old,enabled:q.enabled,parts});
  }
  requireValue(result.questions.some(x=>x.enabled),'MAPPING_INVALID',422,'至少保留一題');return result;
+}
+export async function repairMapping(buffer:Buffer,original:Plan){
+ const fresh=await parseWorkbook(buffer);requireValue(fresh.questions.length===original.questions.length,'MAPPING_INVALID',422,'題目結構已改變，請重新匯入');
+ let repaired=0,unresolved=0;const used=new Set<string>();
+ const questions=fresh.questions.map((q,i)=>{const old=original.questions[i];requireValue(old.label===q.label&&old.parts.length===q.parts.length,'MAPPING_INVALID');return {...q,id:old.id,enabled:old.enabled,parts:q.parts.map((p,j)=>{let target=p.target||p.suggestedTarget||'';const key=p.sheet+'!'+target;if(!target||used.has(key)){target='';if(old.enabled)unresolved++;}else if(old.enabled){used.add(key);repaired++;}return {...p,id:old.parts[j].id,target,replaceExisting:false};})};});
+ return {questions,repaired,unresolved};
 }
 function sheetFiles(files:Map<string,Buffer>):Map<string,string>{
  const rels=new Map<string,string>();for(const m of files.get('xl/_rels/workbook.xml.rels')!.toString().matchAll(/<Relationship\b[^>]*\/?\s*>/g)){const target=attr(m[0],'Target');rels.set(attr(m[0],'Id'),target.startsWith('/')?target.slice(1):posix.normalize('xl/'+target));}

@@ -8,7 +8,7 @@ import {AppError,canonical,digest,requireValue} from './security.js';
 export class GoogleService{
  constructor(readonly pool:pg.Pool,readonly google:GoogleClientStore){}
  async transaction<T>(fn:(c:pg.PoolClient)=>Promise<T>):Promise<T>{const c=await this.pool.connect();try{await c.query('BEGIN');const value=await fn(c);await c.query('COMMIT');return value;}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}}
- async owned(c:pg.Pool|pg.PoolClient,id:string,owner:string,lock=false){requireValue(/^[a-f0-9-]{36}$/.test(id));const a=(await c.query('SELECT * FROM activities WHERE id=$1'+(lock?' FOR UPDATE':''),[id])).rows[0];requireValue(a&&a.owner_id===owner,'FORBIDDEN',403,'沒有這個活動的教師權限');return a;}
+ async owned(c:pg.Pool|pg.PoolClient,id:string,owner:string,lock=false){requireValue(/^[a-f0-9-]{36}$/.test(id));if(lock)await c.query('SELECT id FROM activities WHERE id=(SELECT class_id FROM activities WHERE id=$1) FOR UPDATE',[id]);const a=(await c.query('SELECT * FROM activities WHERE id=$1'+(lock?' FOR UPDATE':''),[id])).rows[0];requireValue(a&&a.owner_id===owner,'FORBIDDEN',403,'沒有這個活動的教師權限');requireValue(!(await c.query('SELECT 1 FROM activities WHERE id=$1 AND deleted_at IS NOT NULL',[a.class_id])).rowCount,'ACTIVITY_DELETED',410,'活動已移至回收區');return a;}
  dto(op:any){return {id:op.id,kind:op.kind,status:op.status,errorCode:op.error_code,createdAt:op.created_at,...(op.status==='verified'?{url:`https://docs.google.com/spreadsheets/d/${op.copy_id}/edit`}:{})};}
  async folder(owner:string,id:string){const f=await this.google.file(owner,id);requireValue(f.mimeType==='application/vnd.google-apps.folder'&&f.capabilities?.canAddChildren===true&&!f.trashed,'GOOGLE_FOLDER_INVALID',422,'請選擇可新增檔案的輸出資料夾');requireValue(Array.isArray(f.permissions)&&!f.permissions.some((p:any)=>p.type==='anyone'||p.type==='domain'),'GOOGLE_FOLDER_PUBLIC',422,'無法確認資料夾未公開，請選擇未公開且可檢查權限的資料夾；系統不會更改共享設定');return f;}
  async import(owner:string,activity:string,input:any){requireValue(typeof input.fileId==='string'&&typeof input.folderId==='string'&&typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/.test(input.requestId),'GOOGLE_INPUT_INVALID');await this.owned(this.pool,activity,owner);await this.google.access(owner);
@@ -17,9 +17,19 @@ export class GoogleService{
  async list(owner:string,activity:string){await this.owned(this.pool,activity,owner);return (await this.pool.query('SELECT * FROM google_operations WHERE activity_id=$1 ORDER BY created_at DESC LIMIT 10',[activity])).rows.map(r=>this.dto(r));}
  async run(owner:string,id:string){
   // Session advisory lock serializes a journal operation; external calls never hold the activity row lock.
-  const lane=await this.pool.connect();let locked=false;
+  const lane=await this.pool.connect();let locked=false,started=false;
   try{const got=await lane.query('SELECT pg_try_advisory_lock(hashtextextended($1,7)) ok',[id]);locked=got.rows[0].ok;requireValue(locked,'GOOGLE_PENDING',409,'操作正在執行，請稍後查證');let op=(await lane.query('SELECT * FROM google_operations WHERE id=$1 AND owner_id=$2',[id,owner])).rows[0];requireValue(op,'FORBIDDEN',403);
+   if(op.status==='failed'&&op.kind==='completed'){
+    // Reserve the retry under the same classroom row lock used by trash.
+    // Commit before doing remote work; trash now sees the pending journal.
+    await lane.query('BEGIN');
+    try{await this.owned(lane,op.activity_id,owner,true);
+     op=(await lane.query("UPDATE google_operations SET status='pending',error_code=NULL,updated_at=now() WHERE id=$1 RETURNING *",[id])).rows[0];
+     await lane.query('COMMIT');
+    }catch(error){await lane.query('ROLLBACK');throw error;}
+   }else await this.owned(lane,op.activity_id,owner);
    if(op.status==='failed'&&op.kind==='snapshot')return this.dto(op);
+   started=true;
    const sourceRow=(await lane.query('SELECT * FROM google_sources WHERE activity_id=$1',[op.activity_id])).rows[0];
    if(op.kind==='completed'){requireValue(sourceRow&&sourceRow.snapshot_id===op.source_id,'GOOGLE_MAPPING_STALE');const a=await this.owned(lane,op.activity_id,owner);requireValue(a.phase==='ENDED'&&a.mapping_hash===op.mapping_hash,'GOOGLE_MAPPING_STALE');}
    await this.folder(owner,op.folder_id);
@@ -38,7 +48,7 @@ export class GoogleService{
     requireValue(nativeFingerprint(await this.google.book(owner,op.copy_id))===expected,'GOOGLE_COMPLETED_MISMATCH',422,'完成版答案或非目標內容讀回不符，尚未驗證成功');requireValue(nativeFingerprint(await this.google.book(owner,sourceRow.snapshot_id))===op.source_fingerprint,'GOOGLE_SOURCE_CHANGED');await lane.query("UPDATE google_operations SET status='verified',error_code=NULL,updated_at=now() WHERE id=$1",[id]);
    }
    return this.dto((await lane.query('SELECT * FROM google_operations WHERE id=$1',[id])).rows[0]);
-  }catch(error){if(locked){let uncertain=error instanceof GoogleRemoteError&&(error.uncertain||error.remoteStatus===429)||error instanceof AppError&&error.code==='GOOGLE_UNKNOWN';const code=error instanceof AppError?error.code:'GOOGLE_UNKNOWN';const op=(await lane.query('SELECT * FROM google_operations WHERE id=$1 AND owner_id=$2',[id,owner])).rows[0];if(op){uncertain=uncertain||op.copy_attempted&&!op.copy_id;await lane.query('UPDATE google_operations SET status=$2,error_code=$3,updated_at=now() WHERE id=$1',[id,uncertain||!(error instanceof AppError)?'unknown':'failed',code]);if(!uncertain&&error instanceof AppError&&op.kind==='snapshot')await lane.query('UPDATE activities SET source_pending=NULL WHERE id=$1 AND source_pending=$2',[op.activity_id,id]);return this.dto((await lane.query('SELECT * FROM google_operations WHERE id=$1',[id])).rows[0]);}}throw error;
+  }catch(error){if(started){let uncertain=error instanceof GoogleRemoteError&&(error.uncertain||error.remoteStatus===429)||error instanceof AppError&&error.code==='GOOGLE_UNKNOWN';const code=error instanceof AppError?error.code:'GOOGLE_UNKNOWN';const op=(await lane.query('SELECT * FROM google_operations WHERE id=$1 AND owner_id=$2',[id,owner])).rows[0];if(op){uncertain=uncertain||op.copy_attempted&&!op.copy_id;await lane.query('UPDATE google_operations SET status=$2,error_code=$3,updated_at=now() WHERE id=$1',[id,uncertain||!(error instanceof AppError)?'unknown':'failed',code]);if(!uncertain&&error instanceof AppError&&op.kind==='snapshot')await lane.query('UPDATE activities SET source_pending=NULL WHERE id=$1 AND source_pending=$2',[op.activity_id,id]);return this.dto((await lane.query('SELECT * FROM google_operations WHERE id=$1',[id])).rows[0]);}}throw error;
   }finally{if(locked)await lane.query('SELECT pg_advisory_unlock(hashtextextended($1,7))',[id]);lane.release();}
  }
 }

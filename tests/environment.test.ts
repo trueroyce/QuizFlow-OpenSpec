@@ -40,7 +40,7 @@ test('local PostgreSQL, idempotent migration, API readiness, restart persistence
     const pool = createPool(config,'quizflow',true);
     try {
       const migrations = await pool.query('SELECT version FROM schema_migrations');
-      assert.deepEqual(migrations.rows.map(x=>x.version).sort(), ['001_environment','002_quizflow','003_google','004_google_session_cleanup','005_classroom_rounds']);
+      assert.deepEqual(migrations.rows.map(x=>x.version).sort(), ['001_environment','002_quizflow','003_google','004_google_session_cleanup','005_classroom_rounds','006_activity_trash']);
       await pool.query('CREATE TABLE environment_test_marker (value text NOT NULL)');
       await pool.query('INSERT INTO environment_test_marker(value) VALUES ($1)', ['synthetic-restart-marker']);
       const version = await pool.query('SHOW server_version');
