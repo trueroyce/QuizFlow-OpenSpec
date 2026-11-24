@@ -64,3 +64,6 @@
 ## 問題回報
 
 回報需求QF-B、repo/commit、fixture SHA256、角色與網路、重現步驟、預期／實際、去敏截圖或下載、是否穩定重現及影響輪次。不要附密碼、token、Google用戶端JSON、加密金鑰或真實學生答案。
+
+
+2026-11-24 Google完成版活動辨識：檔名含名稱／活動碼／輪次，另附活動資訊分頁。既有活動再次匯出會建立新版，舊雲端檔保留；詳verification/GOOGLE-OUTPUT-IDENTITY-2026-11-24.md。

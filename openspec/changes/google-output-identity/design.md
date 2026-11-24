@@ -1,0 +1,9 @@
+# Design
+
+於完成版operation的frozen JSON保存quizflowOutput識別資料；不變更資料庫schema。copy前使用已凍結資料命名，create副本仍帶原operation appProperties。新增資訊頁append於最後、同名自動加序號、sheetId找可用值，不變動題目tab/index或答案映射。
+
+所有新增資訊使用stringValue，連活動名稱以=開頭亦不執行公式。expected fingerprint包含新增資訊頁及勝出答案，僅當目前副本仍等於來源快照才送同一batchUpdate的addSheet與updateCells。未知回覆先讀回，符合expected即不重寫；非目標或資訊頁遭改動停止驗證。舊journal無quizflowOutput時維持舊語意；新匯出key加identity-v1避免舊已驗證成品被覆寫。
+
+不對真Google產生測試檔、不修改真活動；整合回歸使用FakeGoogle與獨立PostgreSQL。
+
+新增資訊頁只校驗位置、尺寸、文字／公式與note，不比較Google自動提供的預設頁面／列欄／文字格式；原學習單各頁仍完整比對格式與非目標內容。

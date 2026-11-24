@@ -7,8 +7,8 @@ const cellFields=['userEnteredValue','userEnteredFormat','note','dataValidation'
 const sheetFields=['properties','merges','conditionalFormats','basicFilter','filterViews','rowGroups','columnGroups','bandedRanges','protectedRanges'];
 function prune(value:any):any{if(Array.isArray(value))return value.map(prune);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([,v])=>v!==undefined).map(([k,v])=>[k,prune(v)]));return value;}
 const pick=(value:any,keys:string[])=>Object.fromEntries(keys.filter(k=>value?.[k]!==undefined).map(k=>[k,value[k]]));
-export function checkNative(book:NativeBook){
- requireValue(Array.isArray(book.sheets)&&book.sheets.length>0&&book.sheets.length<=20,'GOOGLE_UNSUPPORTED',422,'支援最多20張一般工作表');
+export function checkNative(book:NativeBook,maxSheets=20){
+ requireValue(Array.isArray(book.sheets)&&book.sheets.length>0&&book.sheets.length<=maxSheets,'GOOGLE_UNSUPPORTED',422,'支援最多20張一般工作表');
  let count=0;
  for(const s of book.sheets){requireValue(!s.properties?.sheetType||s.properties.sheetType==='GRID','GOOGLE_UNSUPPORTED',422,'不支援資料來源或物件工作表');
   requireValue(!['charts','slicers','tables','developerMetadata'].some(k=>s[k]?.length)&&!book.dataSources?.length&&!book.developerMetadata?.length,'GOOGLE_UNSUPPORTED',422,'此學習單含尚未驗證的圖表、資料來源、表格或metadata，請使用支援範本');
@@ -17,7 +17,7 @@ export function checkNative(book:NativeBook){
  requireValue(count<=200000,'GOOGLE_TOO_LARGE',413,'原生學習單超過20萬個回傳儲存格，已停止處理');
 }
 function normalized(book:NativeBook){
- checkNative(book);const ids=new Map(book.sheets.map((s:any)=>[s.properties.sheetId,s.properties.title]));
+ checkNative(book,21);const ids=new Map(book.sheets.map((s:any)=>[s.properties.sheetId,s.properties.title]));
  const rewrite=(v:any):any=>Array.isArray(v)?v.map(rewrite):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!['namedRangeId','protectedRangeId','filterViewId','bandedRangeId'].includes(k)).map(([k,x])=>[k,k==='sheetId'?ids.get(x)??'UNKNOWN_SHEET_ID':rewrite(x)])):v;
  return {version:'qf-native-v1',properties:pick(book.properties,['locale','timeZone','autoRecalc','defaultFormat','spreadsheetTheme','iterativeCalculationSettings']),namedRanges:rewrite(book.namedRanges??[]),sheets:[...book.sheets].sort((a,b)=>a.properties.index-b.properties.index).map(s=>{
   const meta=rewrite(pick(s,sheetFields));const cells:Record<string,any>={},rows:Record<string,any>={},columns:Record<string,any>={};

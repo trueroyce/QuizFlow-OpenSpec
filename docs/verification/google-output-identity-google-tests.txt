@@ -1,0 +1,41 @@
+▶ native Google model and mapping preserve all tabs, values and target-only string writes
+  ✔ same parser handles official6/6 and4/6 without fixed production coordinates (20.818208ms)
+  ✔ fingerprint includes unanswered target values, non-target format/formula and dimensions (1.942708ms)
+  ✔ guard prevents original/snapshot writes and non-anchor merge targets (0.400584ms)
+  ✔ output metadata remains literal, avoids tab collisions, supports20 source tabs and legacy journal (1.0105ms)
+  ✔ unsupported objects are rejected instead of claiming fidelity (0.086959ms)
+✔ native Google model and mapping preserve all tabs, values and target-only string writes (44.520417ms)
+▶ Google OAuth and native product routes with real PostgreSQL, simulated Google transport
+  ✔ teacher-only setup, configured redirect, no plaintext client secret or token in DB/status (5.321791ms)
+  ✔ PKCE/state, callback session binding, single use and exact least scope (10.463125ms)
+  ✔ expired bound teacher session cannot authorize Google (1.851375ms)
+  ✔ invalid access-token lifetime is rejected before persistence (0.168042ms)
+  ✔ real product flow import creates whole frozen snapshot and blocks student Google endpoints (82.555417ms)
+  ✔ Google activity routes enforce owner, member role and Origin before remote work (27.222084ms)
+  ✔ concurrent identical import intent copies once; reused intent with changed source rejects (54.421ms)
+  ✔ copy503 after side effect and ambiguous lookup never create a second copy (51.7055ms)
+  ✔ source copy response lost: pending blocks start/replace, recheck finds one copy without duplicating (63.287708ms)
+  ✔ unanswered targets and original changes cannot leak into completed snapshot; write-response loss verifies by readback (25.654417ms)
+  ✔ completed file and information tab identify the classroom and round without modifying source tabs (12.429333ms)
+  ✔ old-format output remains untouched while next export creates one identified replacement (75.615917ms)
+  ✔ snapshot tampering and completed non-target changes stop verification (10.755958ms)
+  ✔ public output folder, permission failure and expired OAuth state never report success (79.665708ms)
+  ✔ grouped two-group product winners stay atomic and copy changed sheet IDs safely (103.291041ms)
+  ✔ definite copy429 can retry safely; missing lost copy never blindly copies again (93.813292ms)
+  ✔ bounded GET429 retry does not expand scopes or mutate any file (104.217625ms)
+  ✔ replacing a native source with Excel restores Excel output and rejects stale Google output (87.156125ms)
+  ✔ native correctness winners split by part and classroom next round preserves old Google output (153.109042ms)
+  ✔ occupied native answer repair writes only completed copy and retains old unanswered cells (108.724042ms)
+  ✔ cancel during OAuth token exchange cannot restore a disconnected connection (2.362209ms)
+  ✔ overscoped grant is rejected; stale refresh cannot resurrect a disconnected account (3.748917ms)
+  ✔ Google refresh credentials remain encrypted and disconnect is local, no shared credentials reused (2.46125ms)
+  ✔ teacher logout succeeds with pending OAuth and cancels callback session binding (1.144875ms)
+✔ Google OAuth and native product routes with real PostgreSQL, simulated Google transport (1687.60475ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1970.125208
