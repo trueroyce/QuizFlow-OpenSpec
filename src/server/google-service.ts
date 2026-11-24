@@ -17,10 +17,19 @@ export class GoogleService{
  async list(owner:string,activity:string){await this.owned(this.pool,activity,owner);return (await this.pool.query('SELECT * FROM google_operations WHERE activity_id=$1 ORDER BY created_at DESC LIMIT 10',[activity])).rows.map(r=>this.dto(r));}
  async run(owner:string,id:string){
   // Session advisory lock serializes a journal operation; external calls never hold the activity row lock.
-  const lane=await this.pool.connect();let locked=false;
+  const lane=await this.pool.connect();let locked=false,started=false;
   try{const got=await lane.query('SELECT pg_try_advisory_lock(hashtextextended($1,7)) ok',[id]);locked=got.rows[0].ok;requireValue(locked,'GOOGLE_PENDING',409,'操作正在執行，請稍後查證');let op=(await lane.query('SELECT * FROM google_operations WHERE id=$1 AND owner_id=$2',[id,owner])).rows[0];requireValue(op,'FORBIDDEN',403);
-   await this.owned(lane,op.activity_id,owner);
+   if(op.status==='failed'&&op.kind==='completed'){
+    // Reserve the retry under the same classroom row lock used by trash.
+    // Commit before doing remote work; trash now sees the pending journal.
+    await lane.query('BEGIN');
+    try{await this.owned(lane,op.activity_id,owner,true);
+     op=(await lane.query("UPDATE google_operations SET status='pending',error_code=NULL,updated_at=now() WHERE id=$1 RETURNING *",[id])).rows[0];
+     await lane.query('COMMIT');
+    }catch(error){await lane.query('ROLLBACK');throw error;}
+   }else await this.owned(lane,op.activity_id,owner);
    if(op.status==='failed'&&op.kind==='snapshot')return this.dto(op);
+   started=true;
    const sourceRow=(await lane.query('SELECT * FROM google_sources WHERE activity_id=$1',[op.activity_id])).rows[0];
    if(op.kind==='completed'){requireValue(sourceRow&&sourceRow.snapshot_id===op.source_id,'GOOGLE_MAPPING_STALE');const a=await this.owned(lane,op.activity_id,owner);requireValue(a.phase==='ENDED'&&a.mapping_hash===op.mapping_hash,'GOOGLE_MAPPING_STALE');}
    await this.folder(owner,op.folder_id);
@@ -39,7 +48,7 @@ export class GoogleService{
     requireValue(nativeFingerprint(await this.google.book(owner,op.copy_id))===expected,'GOOGLE_COMPLETED_MISMATCH',422,'完成版答案或非目標內容讀回不符，尚未驗證成功');requireValue(nativeFingerprint(await this.google.book(owner,sourceRow.snapshot_id))===op.source_fingerprint,'GOOGLE_SOURCE_CHANGED');await lane.query("UPDATE google_operations SET status='verified',error_code=NULL,updated_at=now() WHERE id=$1",[id]);
    }
    return this.dto((await lane.query('SELECT * FROM google_operations WHERE id=$1',[id])).rows[0]);
-  }catch(error){if(locked){let uncertain=error instanceof GoogleRemoteError&&(error.uncertain||error.remoteStatus===429)||error instanceof AppError&&error.code==='GOOGLE_UNKNOWN';const code=error instanceof AppError?error.code:'GOOGLE_UNKNOWN';const op=(await lane.query('SELECT * FROM google_operations WHERE id=$1 AND owner_id=$2',[id,owner])).rows[0];if(op){uncertain=uncertain||op.copy_attempted&&!op.copy_id;await lane.query('UPDATE google_operations SET status=$2,error_code=$3,updated_at=now() WHERE id=$1',[id,uncertain||!(error instanceof AppError)?'unknown':'failed',code]);if(!uncertain&&error instanceof AppError&&op.kind==='snapshot')await lane.query('UPDATE activities SET source_pending=NULL WHERE id=$1 AND source_pending=$2',[op.activity_id,id]);return this.dto((await lane.query('SELECT * FROM google_operations WHERE id=$1',[id])).rows[0]);}}throw error;
+  }catch(error){if(started){let uncertain=error instanceof GoogleRemoteError&&(error.uncertain||error.remoteStatus===429)||error instanceof AppError&&error.code==='GOOGLE_UNKNOWN';const code=error instanceof AppError?error.code:'GOOGLE_UNKNOWN';const op=(await lane.query('SELECT * FROM google_operations WHERE id=$1 AND owner_id=$2',[id,owner])).rows[0];if(op){uncertain=uncertain||op.copy_attempted&&!op.copy_id;await lane.query('UPDATE google_operations SET status=$2,error_code=$3,updated_at=now() WHERE id=$1',[id,uncertain||!(error instanceof AppError)?'unknown':'failed',code]);if(!uncertain&&error instanceof AppError&&op.kind==='snapshot')await lane.query('UPDATE activities SET source_pending=NULL WHERE id=$1 AND source_pending=$2',[op.activity_id,id]);return this.dto((await lane.query('SELECT * FROM google_operations WHERE id=$1',[id])).rows[0]);}}throw error;
   }finally{if(locked)await lane.query('SELECT pg_advisory_unlock(hashtextextended($1,7))',[id]);lane.release();}
  }
 }

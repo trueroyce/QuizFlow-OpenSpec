@@ -52,6 +52,8 @@ test('reversible activity trash and mapping repair with real PostgreSQL',async t
    assert.equal((await call('POST',`/api/activities/${id}/trash`,{},T)).statusCode,200);
    assert.equal((await call('GET','/api/activities',undefined,T)).json().activities.length,0);assert.equal((await call('GET','/api/activities?trash=true',undefined,T)).json().activities[0].id,id);
    assert.equal((await call('GET',`/api/activities/${id}/snapshot`,undefined,T)).statusCode,410);assert.equal((await call('GET',`/api/activities/${id}/snapshot?view=member`,undefined,M)).statusCode,410);
+   const session=await call('GET','/api/session',undefined,`${T}; ${M}`);assert.equal(session.statusCode,200);assert.deepEqual(session.json(),{teacher:true,member:null});
+   assert.deepEqual((await call('GET','/api/session',undefined,M)).json(),{teacher:false,member:null});
    assert.equal((await call('GET',`/api/activities/${id}/projection`)).statusCode,404);assert.deepEqual((await call('GET',`/api/join-groups?code=${info.code}`)).json().groups,[]);
    assert.equal((await call('POST','/api/member/session',{code:info.code,groupName:info.groups[0].name,password:info.groups[0].password})).statusCode,401);
    assert.equal((await call('POST',`/api/activities/${id}/restore`,{},M)).statusCode,401);assert.equal((await call('POST',`/api/activities/${id}/restore`,{},T)).statusCode,200);
