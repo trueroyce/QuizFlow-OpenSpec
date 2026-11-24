@@ -19,3 +19,11 @@
 ## 發布範圍
 
 分支feat/projection-questions-submissions接續未合併PR #11；已先pull main確認無新變更，不丟棄前段修正。007只新增projection_options欄。依使用者慣例先commit/push，停機備份原資料，再以原QF_DATA_DIR與當下LAN重啟，完成後補記簽章與健康檢查。現有活動不會被代為啟用公開答案，請教師自行勾選儲存。
+
+### 實際交付
+
+- 程式提交ead0ecf已push，PR #12為Ready，base為PR #11分支；未merge其他PR。OpenSpec strict與文件22/22均通過。
+- 正常停止舊服務並完整備份原資料至本機私有.local-backups（未上傳）；執行目錄切至feat/projection-questions-submissions，沿用QF_DATA_DIR=/Users/huangming-yi/.quizflow-local/1e0ae7a5d25d、原Google設定與LAN192.168.0.89:5173。007已套用，pnpm dev正常啟動。
+- 更新前後11張資料表與config.json／teacher-password.txt簽章相同（排除新增projection_options／deleted_at欄及session存取時間），既有活動、答案、密碼、來源、Google資料保留。
+- /api/health為ok/database ready，LAN /api/session HTTP200，實際Vite projection-display.tsx確認ProjectionLive與projection-settings均已載入；工作目錄乾淨。
+- 沒有替真活動開啟公開選項、送答案、改活動階段或操作Google。教師需重新整理活動頁與投影頁，在投影內容控制選取並儲存；備課新輪預設不公開。
