@@ -17,4 +17,5 @@ export async function registerGoogleRoutes(app:FastifyInstance,pool:pg.Pool,conf
  app.post('/api/activities/:id/export/sheets',async r=>{const user=await teacher(r);input(r,[]);return service.export(user.owner_id!,(r.params as any).id);});
  app.get('/api/activities/:id/google-operations',async r=>({operations:await service.list((await teacher(r)).owner_id!,(r.params as any).id)}));
  app.post('/api/activities/:id/google-operations/:operation/recheck',async r=>{const user=await teacher(r);input(r,[]);const {id,operation}=r.params as any;await service.owned(pool,id,user.owner_id!);const op=(await pool.query('SELECT id FROM google_operations WHERE id=$1 AND activity_id=$2 AND owner_id=$3',[operation,id,user.owner_id])).rows[0];requireValue(op,'FORBIDDEN',403);return service.run(user.owner_id!,operation);});
+ return service;
 }
