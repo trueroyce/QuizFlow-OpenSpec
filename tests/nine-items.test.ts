@@ -38,7 +38,7 @@ test('nine-item integration: classroom rounds, judgement publication, CSV, expor
  try{
  await t.test('B01 off/on DTO and B09 persisted mapping/settings, student cannot change settings',async()=>{
   first=await create();members=await Promise.all(first.info.groups.map((_:any,i:number)=>joinMember(first.info,i)));A2=await joinMember(first.info,0);
-  let member=await snap(first.id,members[0],true);assert.ok(!JSON.stringify(member).includes('大腦'));assert.equal(member.questions[0].parts[0].prompt,undefined);
+  assert.equal((await snap(first.id)).showText,true);await call('PUT',`/api/activities/${first.id}/settings`,{mode:'speed',showText:false},T);let member=await snap(first.id,members[0],true);assert.ok(!JSON.stringify(member).includes('大腦'));assert.equal(member.questions[0].parts[0].prompt,undefined);
   assert.equal((await call('PUT',`/api/activities/${first.id}/settings`,{mode:'speed',showText:true},members[0])).statusCode,401);
   assert.equal((await call('PUT',`/api/activities/${first.id}/settings`,{mode:'speed',showText:true},T)).statusCode,200);
   const changed=structuredClone(first.plan.questions);[changed[0].parts[0].target,changed[0].parts[1].target]=[changed[0].parts[1].target,changed[0].parts[0].target];const draft=await call('PUT',`/api/activities/${first.id}/mapping-draft`,{questions:changed},T);assert.equal(draft.statusCode,200,draft.body);

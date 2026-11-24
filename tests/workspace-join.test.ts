@@ -1,3 +1,6 @@
+import {StudentTextControl} from '../src/web/student-text-control.js';
+import {StudentQuestions} from '../src/web/student-questions.js';
+import {Results} from '../src/web/results.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -55,5 +58,25 @@ test('isolated local origins submit both groups and teacher receives persisted a
   const teacher=(await call('GET',`/api/activities/${id}/snapshot`,undefined,T)).json();assert.equal(teacher.results.length,2);assert.deepEqual(teacher.results.map((r:any)=>r.rank),[1,2]);
   const own=(await call('GET',`/api/activities/${id}/snapshot?view=member`,undefined,both)).json();assert.deepEqual(own.own[q.id],payload.answers);assert.equal(own.plan,undefined);assert.equal(own.results,undefined);
   assert.equal((await call('POST',`/api/activities/${id}/questions/${q.id}/submissions`,payload,members[0],origins[0]+'.evil.test')).statusCode,403);
+  assert.ok(own.questions[0].parts[0].prompt.includes('大腦'),'import defaults to student text visible');
+  assert.equal((await call('PUT',`/api/activities/${id}/student-display`,{showText:false},members[0])).statusCode,401);
+  assert.equal((await call('PUT',`/api/activities/${id}/student-display`,{showText:false,mode:'correctness'},T)).statusCode,422);
+  assert.equal((await call('PUT',`/api/activities/${id}/student-display`,{showText:false},T)).statusCode,200);
+  assert.equal((await call('GET',`/api/activities/${id}/snapshot?view=member`,undefined,members[0])).json().questions[0].parts[0].prompt,undefined);
+  assert.equal((await call('PUT',`/api/activities/${id}/settings`,{mode:'correctness',showText:true},T)).statusCode,409,'mode and legacy frozen settings cannot change');
+  assert.equal((await call('PUT',`/api/activities/${id}/student-display`,{showText:true},T)).statusCode,200);
+  const displayed=(await call('GET',`/api/activities/${id}/snapshot?view=member`,undefined,members[0])).json();assert.ok(displayed.questions[0].parts[0].prompt.includes('大腦'));assert.deepEqual(displayed.own,own.own);assert.deepEqual((await call('GET',`/api/activities/${id}/snapshot`,undefined,T)).json().results,teacher.results);
+
  }finally{await app.close();await db.stop();}
+});
+
+
+test('student single/grouped prompts, missing text, results and active display control DOM',async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'http://127.0.0.1:5173/'}),savedFetch=globalThis.fetch,globals={window:dom.window,document:dom.window.document,navigator:dom.window.navigator,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true},before=new Map(Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));for(const [k,value]of Object.entries(globals))Object.defineProperty(globalThis,k,{value,configurable:true,writable:true});
+ const {createRoot}=await import('react-dom/client'),container=document.getElementById('root')!,root=createRoot(container);const requests:any[]=[];globalThis.fetch=async(url,init)=>{requests.push({url:String(url),body:JSON.parse(String(init?.body))});return Response.json({ok:true});};
+ const s:any={id:first,roundId:first,name:'合成',phase:'ACTIVE',role:'member',groupName:'合成A',showText:true,own:{},questions:[{id:'q1',label:'1',parts:[{id:'p1',label:'1',prompt:'CPU合成題文'},{id:'p2',label:'2',prompt:'Windows合成小題'}]},{id:'q2',label:'2',parts:[{id:'p3',label:'1'}]}]};
+ try{await act(async()=>root.render(h(StudentQuestions,{s,offline:false,onRefresh:async()=>{},onError:()=>{},onUnknown:()=>{}})));assert.ok(container.textContent?.includes('CPU合成題文'));assert.ok(container.textContent?.includes('Windows合成小題'));assert.ok(container.textContent?.includes('來源沒有可辨識題文'));
+  await act(async()=>root.render(h(Results,{s:{...s,phase:'ENDED',published:true,results:[]}})));assert.ok(container.textContent?.includes('CPU合成題文'));
+  await act(async()=>root.render(h(StudentTextControl,{s:{...s,showText:false},onDone:async()=>{}})));await act(async()=>container.querySelector('input')!.click());await act(async()=>container.querySelector('button')!.click());assert.equal(requests[0].url,`/api/activities/${first}/student-display`);assert.deepEqual(requests[0].body,{showText:true});
+ }finally{await act(async()=>root.unmount());globalThis.fetch=savedFetch;for(const [k,v]of before){if(v)Object.defineProperty(globalThis,k,v);else Reflect.deleteProperty(globalThis,k);}dom.window.close();}
 });
