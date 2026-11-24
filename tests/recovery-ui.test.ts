@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {act,createElement as h} from 'react';
 import {ActivityList} from '../src/web/activity-list.js';
 import {MappingEditor} from '../src/web/mapping-editor.js';
-import {GoogleImport,folderPickerView} from '../src/web/google-sheets.js';
+import {GoogleImport,GoogleOperations,folderPickerView} from '../src/web/google-sheets.js';
 
 test('teacher recovery UI',async t=>{
  const dom=new JSDOM('<div id="root"></div>',{url:'http://127.0.0.1:5173/'}),savedFetch=globalThis.fetch;
@@ -27,6 +27,14 @@ test('teacher recovery UI',async t=>{
    folderPickerView({DocsView:View,ViewId:{FOLDERS:'folders'}});assert.deepEqual(seen,[['view','folders'],['include',true],['select',true],['parent','root']]);
    globalThis.fetch=async()=>Response.json({connected:true});await mount(h(GoogleImport,{id:'activity',disabled:false,onDone:async()=>{}}));
    assert.ok(container.querySelector('a[href="https://drive.google.com/drive/my-drive"]'));assert.ok(container.textContent?.includes('不是Mac本機'));assert.ok(button('從雲端主資料夾選取輸出位置'));
+  });
+  await t.test('cloud output exposes saved folder, verified named result and local-only explanation',async()=>{
+   const folder='https://drive.google.com/drive/folders/synthetic-folder',url='https://docs.google.com/spreadsheets/d/synthetic-result/edit',name='QuizFlow 合成活動｜ABC123｜第1輪｜答案完成版';
+   let operations:any[]=[{id:'source',kind:'snapshot',status:'verified',folderUrl:folder},{id:'result',kind:'completed',status:'verified',folderUrl:folder,url,name}];
+   globalThis.fetch=async()=>Response.json({operations});await mount(h(GoogleOperations,{id:'cloud',ended:true,native:true,pending:false,onDone:async()=>{}}));
+   assert.ok(container.querySelector(`a[href="${folder}"]`));assert.ok(container.querySelector(`a[href="${url}"]`));assert.ok(container.textContent?.includes(name));assert.ok(container.textContent?.includes('自動建立'));
+   operations=[{id:'unknown',kind:'completed',status:'unknown',folderUrl:folder}];await mount(h(GoogleOperations,{id:'unknown',ended:true,native:true,pending:false,onDone:async()=>{}}));assert.equal(container.querySelector(`a[href="${url}"]`),null);assert.ok(container.textContent?.includes('結果未知'));
+   operations=[];await mount(h(GoogleOperations,{id:'local',ended:true,native:false,pending:false,onDone:async()=>{}}));assert.ok(container.textContent?.includes('不會自動出現在 Google Drive'));assert.ok(container.querySelector('a[href="/api/activities/local/export/workbook"]'));
   });
   await t.test('automatic mapping suggestion requires old-answer acknowledgement before save and confirm',async()=>{
    const q={id:'q1',label:'1',enabled:true,parts:[{id:'p1',label:'1',sheet:'工作表1',target:'',prompt:'合成題文'}]},plan={questions:[q],sheets:[{name:'工作表1',columns:3,rows:[{number:4,cells:[{address:'F4',text:'111'}]}]}],warnings:['答案區含既有內容']};

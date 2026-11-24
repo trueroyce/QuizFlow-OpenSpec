@@ -1,0 +1,7 @@
+# Design
+
+教師end/publish先完成原權威交易，之後才查目前有效google_sources與已公布狀態，呼叫同一GoogleService.export。外部API不持有活動交易鎖。失敗回傳googleOutput狀態，不回滾已結束活動；非原生來源或尚待公布不觸發。重送end/publish沿用operation key與advisory lock；不新增副本重試策略，未知回覆仍先查再試。若服務在交易後中斷，可回活動結果區重新建立／驗證；不宣稱常駐重試worker。
+
+Google operation DTO加folderUrl、已凍結可識別name，只有verified提供sheet URL。GoogleOperations顯示固定資料夾連結及最新已驗證成品入口，保留錯誤、重新查證與手動重試。main在結束後雲端未驗證時明示答案已保留、需到輸出區查證。本機來源顯示本機下載與下一活動改用原生Google來源的說明，不偽造雲端成品或擅自挑資料夾。
+
+不自動重新匯出所有歷史活動、不更名舊Drive檔、不改目前ACTIVE/WAITING活動階段。本次真資料只唯讀診斷；回歸用獨立PostgreSQL和FakeGoogle。
