@@ -29,7 +29,14 @@ function normalized(book:NativeBook){
 export function nativeFingerprint(book:NativeBook){return digest(canonical(prune(normalized(book))));}
 export function nativeExpectedFingerprint(book:NativeBook,writes:NativeWrite[]){const v=normalized(book);for(const w of writes){const s=v.sheets.find(s=>s.meta.properties.title===w.sheet);requireValue(s,'GOOGLE_MAPPING_STALE',422,'完成版找不到已確認的工作表');const key=w.row+':'+w.column;s.cells[key]={...s.cells[key],userEnteredValue:{stringValue:w.value}};}return digest(canonical(prune(v)));}
 export function nativeRequests(book:NativeBook,writes:NativeWrite[],originalId:string,snapshotId:string,completedId:string){
- requireValue(originalId!==snapshotId&&completedId!==originalId&&completedId!==snapshotId,'GOOGLE_WRITE_GUARD',422,'禁止把原件或來源快照當作答案寫入目標');const used=new Set<string>();
+ requireValue(originalId!==snapshotId&&completedId!==originalId&&completedId!==snapshotId,'GOOGLE_WRITE_GUARD',422,'另存完成副本不可使用原件或來源快照作為寫入目標');return buildNativeRequests(book,writes);
+}
+export function nativeOriginalRequests(book:NativeBook,writes:NativeWrite[],originalId:string,snapshotId:string){
+ requireValue(originalId!==snapshotId&&book.spreadsheetId===originalId,'GOOGLE_WRITE_GUARD',422,'原表識別不符，已停止寫回');
+ return buildNativeRequests(book,writes);
+}
+function buildNativeRequests(book:NativeBook,writes:NativeWrite[]){
+ const used=new Set<string>();
  return writes.map(w=>{const s=book.sheets.find((s:any)=>s.properties.title===w.sheet);requireValue(s&&w.row>=0&&w.column>=0&&w.row<s.properties.gridProperties.rowCount&&w.column<s.properties.gridProperties.columnCount,'GOOGLE_MAPPING_STALE');const key=w.sheet+'!'+w.row+':'+w.column;requireValue(!used.has(key),'GOOGLE_MAPPING_STALE');used.add(key);
   const merged=(s.merges??[]).find((m:any)=>w.row>=(m.startRowIndex??0)&&w.row<m.endRowIndex&&w.column>=(m.startColumnIndex??0)&&w.column<m.endColumnIndex);requireValue(!merged||(w.row===(merged.startRowIndex??0)&&w.column===(merged.startColumnIndex??0)),'GOOGLE_MAPPING_STALE',422,'答案必須寫入合併格主格');
   return {updateCells:{range:{sheetId:s.properties.sheetId,startRowIndex:w.row,endRowIndex:w.row+1,startColumnIndex:w.column,endColumnIndex:w.column+1},rows:[{values:[{userEnteredValue:{stringValue:w.value}}]}],fields:'userEnteredValue'}};
