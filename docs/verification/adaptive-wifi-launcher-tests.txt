@@ -1,0 +1,13 @@
+✔ reject unsupported Node releases and unknown/missing arguments (0.969583ms)
+✔ explicit and saved data locations survive subsequent starts (0.339ms)
+✔ Windows Chinese home chooses isolated ASCII runtime; unsafe paths fail early (29.947791ms)
+✔ occupied and duplicate ports reject without stopping the existing listener (4.00775ms)
+✔ existing pnpm JSON/YAML metadata keeps the installed store instead of recreating it (0.1605ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.994

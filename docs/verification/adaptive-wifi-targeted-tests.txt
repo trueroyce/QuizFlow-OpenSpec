@@ -1,0 +1,21 @@
+✔ adaptive LAN chooses a private physical address, excludes VPN/virtual/public and avoids ambiguity (0.6195ms)
+✔ Wi-Fi IP changes replace only the private proxy and published QR origin; disconnect and retry remain safe (0.257916ms)
+✔ shutdown during listener creation closes it without publishing or reopening (0.091ms)
+✔ QR card refreshes changed Wi-Fi origin, hides old activity and ignores late responses (58.443958ms)
+✔ after address change all activity QR links use new origin and only that LAN Origin may join (665.843ms)
+▶ B03 proxy transport on loopback only
+  ✔ disabled by default (0.337125ms)
+  ✔ forwards method, path, body, exact Origin and cookies; rewrites only upstream Host (9.79475ms)
+  ✔ truncated upstream response closes the client stream rather than hanging (12.319375ms)
+  ✔ upgrades and relays both directions, including bytes sent with upgrade headers (0.823333ms)
+  ✔ close terminates open upgraded connections and releases listener (0.528708ms)
+  ✔ upstream unavailable returns explicit 503 and recovers after restart (2.156541ms)
+✔ B03 proxy transport on loopback only (30.260291ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1181.339083
