@@ -15,6 +15,11 @@ export async function registerGoogleRoutes(app:FastifyInstance,pool:pg.Pool,conf
  app.post('/api/google/picker',async r=>{const user=await teacher(r);input(r,[]);const client=await google.client(user.owner_id!);return {accessToken:await google.access(user.owner_id!),apiKey:client.apiKey,appId:client.projectNumber};});
  app.post('/api/activities/:id/source-google',async r=>{const user=await teacher(r);await service.owned(pool,(r.params as any).id,user.owner_id!);const body=input(r,['fileId','folderId','requestId']);return service.import(user.owner_id!,(r.params as any).id,body);});
  app.post('/api/activities/:id/export/sheets',async r=>{const user=await teacher(r);input(r,[]);return service.export(user.owner_id!,(r.params as any).id);});
+ app.post('/api/activities/:id/export/sheets-original',async r=>{
+  const user=await teacher(r),body=input(r,['confirm']);
+  requireValue(body.confirm===true,'GOOGLE_CONFIRM_REQUIRED',422,'請先確認要寫回匯入時選取的原試算表');
+  return service.export(user.owner_id!,(r.params as any).id,'original');
+ });
  app.get('/api/activities/:id/google-operations',async r=>({operations:await service.list((await teacher(r)).owner_id!,(r.params as any).id)}));
  app.post('/api/activities/:id/google-operations/:operation/recheck',async r=>{const user=await teacher(r);input(r,[]);const {id,operation}=r.params as any;await service.owned(pool,id,user.owner_id!);const op=(await pool.query('SELECT id FROM google_operations WHERE id=$1 AND activity_id=$2 AND owner_id=$3',[operation,id,user.owner_id])).rows[0];requireValue(op,'FORBIDDEN',403);return service.run(user.owner_id!,operation);});
 }

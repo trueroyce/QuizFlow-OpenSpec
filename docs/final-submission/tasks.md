@@ -15,7 +15,7 @@
 | T03學習單與映射 | 單題／題組、題文選配、動態答案格、歧義校正、保存／確認與開賽門檻；舊答案提供複本覆寫確認。 | [測資](https://github.com/trueroyce/QuizFlow-OpenSpec/tree/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/fixtures) · [備課介面](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/preparation.test.ts) · [九項整合](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/nine-items.test.ts) |
 | T04提交與同步 | 所有題同時開放；原子提交、組內首筆、服務端順位、組間資訊隔離、結束與重送競態、未知傳輸結果查證。 | [產品測試](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/product.test.ts) · [競態及負載](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/advanced.test.ts) · [學生傳輸](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/student-submit.test.ts) |
 | T05結算及換輪 | 速度／正確性、公布、統計、回顧、CSV、獨立投影、區網邀請與同班多輪。 | [九項追溯](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/docs/NINE-ITEMS-TRACEABILITY.csv) · [九項整合](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/nine-items.test.ts) · [本機QR代理測試](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/lan-proxy.test.ts) |
-| T06Google Sheets | 逐檔授權、選原生來源與輸出資料夾、建立來源快照及線上答案完成副本、只寫勝出格、讀回與不明操作查證；不改原表。 | [Google整合測試](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/tests/google.test.ts) · [操作者指南](https://github.com/trueroyce/QuizFlow-OpenSpec/blob/08e0b9d2fccb913cd6bf63ca8b21990af7c0e098/docs/GOOGLE-SHEETS.md) |
+| T06 Google Sheets | 逐檔授權、選原生來源與輸出資料夾、建立來源快照、教師確認後直接寫回原表或另存線上完成副本；只寫勝出格，讀回與查證。 | [Google整合測試](../../tests/google.test.ts) · [操作者指南](../GOOGLE-SHEETS.md) · [原表寫回變更](../../openspec/changes/export-original-guided-notes/tasks.md) |
 
 ## 已取得的驗證
 
@@ -28,9 +28,9 @@
 | 待辦 | 判定標準 |
 |---|---|
 | A01～A06：核心操作 | 對固定提交版記錄實際環境及結果。教師、同組A1/A2及另一組B1用獨立會話；確認開始、題組、組內首筆、組間保密、結果和回填。 |
-| A02／A06：正式線上Sheets | 用實際帳號及私有測試表，分別跑原版型和改格位版型。「題數正確」和「寫到對的格」都必須可人工核對。開啟OpenSpec另建的線上完成副本，同時核對原試算表不變；不是只看狀態或輸出.xlsx。 |
+| A02／A06：正式線上Sheets | 用實際帳號及私有測試表，分別跑原版型和改格位版型。「題數正確」和「寫到對的格」都必須可人工核對。開啟匯入時的同一份線上試算表，核對試算表ID未變、勝出答案正確且未作答格未改；不是只看狀態或輸出.xlsx。 |
 | B01～B09：擴充與實機 | 核對題文、CSV、實體手機同網路掃碼、教室投影、逐小題判定公布、統計與回顧、同班新輪和草稿。沒有相應證據，記待測；不要以自動化或合成環境代簽。 |
-| 線上完成副本認定 | 助教需確認可否以**另建Google完成副本**替代直接修改原試算表。這是課程認定，不因通過技術測試即視為關閉。 |
+| 原表寫回的人工驗證 | 自動測試以模擬Google傳輸覆蓋；請以真正有編輯權的測試表補做一次原表寫回。 |
 | 提交物一致性 | 繳交前依實際固定版核對四份OpenSpec文件、程式和Demo呈現。Demo不超過5分鐘，至少含教師與兩組學生；不在本表代填影片或其他同學紀錄。 |
 
 ## 證據與原始任務
