@@ -10,7 +10,7 @@
 
 ## 啟動與版本
 
-沿用README的Node24.22.1、pnpm11.25.0及平台安裝方式，先`pnpm install --frozen-lockfile`、`pnpm build`，再`pnpm dev`；預設Web127.0.0.1:5173、API3000、DB55432。正常Ctrl+C停止，資料目錄與加密金鑰保留。新的005 migration自動套用，舊活動成為第一輪，舊session／source／submissions／Google加密資料保留；不要刪庫。
+使用[README的啟動方式](../README.md#啟動與登入)。Windows請用`start-quizflow.cmd`，不需個別執行pnpm安裝、建置或啟動。預設Web127.0.0.1:5173、API3000、DB55432。正常Ctrl+C停止，資料目錄與加密金鑰保留。005 migration自動套用，舊活動成為第一輪，舊session／source／submissions／Google加密資料保留；不要刪庫。
 
 本次開發者UI測試因5173已由另一checkout執行，使用獨立合成資料與Web5174/API3001/DB55433，未關閉原服務、未遷移原資料。程式預設port不變。用測試port需同時設定QF_WEB_PORT、QF_API_PORT、QF_DB_PORT與專用QF_DATA_DIR；不要把臨時測試資料位置當正式課堂資料。
 
@@ -34,7 +34,7 @@
 
 ## QR同網路設定與恢復
 
-預設沒有LAN listener。本次未啟用LAN、未改防火牆或權限，也沒有實體手機可交互掃碼，所以B03實機驗收BLOCKED。
+日常手機掃碼請從[README的操作步驟](../README.md#在同一wi-fi讓學生掃碼加入)開始。預設沒有LAN listener。以下是歷史交接紀錄的技術補充；當時未以實體手機實測。
 
 只有教師主機持有人確認後，設定`QF_LAN_HOST`為本機實際私網IPv4（10.x、192.168.x或172.16–31.x），`QF_JOIN_BASE_URL`為相同IP及Web port的完整http來源，例如`http://192.168.50.2:5173/`，再啟動。這是格式例子，不能直接拿例子IP當實際可達位址。LAN需兩變數一致；程式拒絕公開／localhost／帶帳密或query等不正確設定。
 

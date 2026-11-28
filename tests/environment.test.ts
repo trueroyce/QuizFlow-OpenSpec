@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -21,7 +21,11 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 test('local PostgreSQL, idempotent migration, API readiness, restart persistence and private configuration', { timeout: 60000 }, async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'qf-env-'));
+  const baseDir = await mkdtemp(join(tmpdir(), 'qf-env-'));
+  // Force a path longer than a Windows Unix socket's 107 bytes while staying
+  // well below the classic Windows filesystem path limit.
+  const dir = process.platform === 'win32' ? join(baseDir, 'x'.repeat(Math.max(1, 120 - baseDir.length))) : baseDir;
+  if (dir !== baseDir) await mkdir(dir);
   process.env.QF_DATA_DIR = dir;
   process.env.QF_DB_PORT = String(await freePort());
   const config = loadConfig();
