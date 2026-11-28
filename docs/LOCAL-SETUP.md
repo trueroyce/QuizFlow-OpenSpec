@@ -14,7 +14,19 @@ Windows：`start-quizflow.cmd`。macOS：`node tools/launch.mjs` 或 `啟動開�
 
 Node 可從 [官方網站](https://nodejs.org/en/download)安裝。pnpm 先確認 `node --version` 正確，再執行 `npm.cmd install --global pnpm@11.25.0`（macOS 使用 `npm`）。若無全域安裝權限，依 [pnpm 官方安裝方式](https://pnpm.io/installation)選使用者可寫入的工具目錄；不要關閉電腦安全設定。
 
-Windows 可選擇下載官方 Node 24.22.1 x64 ZIP，解壓至 `.local/tools/node-v24.22.1-win-x64/`，根目錄啟動器會優先使用它。此目錄不進 Git；啟動器不會自行下載 Node。其他版本請依正常安裝流程加入 PATH。
+### 免安裝工具設定
+
+1. 從 [Node.js 24.22.1 官方下載目錄](https://nodejs.org/dist/v24.22.1/)下載`node-v24.22.1-win-x64.zip`，將其中整個`node-v24.22.1-win-x64`資料夾解壓至專案的`.local/tools/`。確認其內有`node.exe`。
+2. 在專案根目錄開PowerShell，用解壓縮的Node.js安裝本專案使用的pnpm，不變更全機設定：
+
+   ```powershell
+   $nodeBin = Join-Path $PWD ".local\tools\node-v24.22.1-win-x64"
+   $env:Path = "$nodeBin;$env:Path"
+   npm.cmd install --prefix ".\.local\tools\pnpm" pnpm@11.25.0
+   .\start-quizflow.cmd --check
+   ```
+
+3. 預檢通過後，可直接從檔案總管雙擊`start-quizflow.cmd`。啟動器會先使用這份本機工具。`.local`不會提交Git，啟動器不會自行下載Node或pnpm。
 
 ## 啟動器會做什麼
 
@@ -23,7 +35,19 @@ Windows 可選擇下載官方 Node 24.22.1 x64 ZIP，解壓至 `.local/tools/nod
 3. 執行 `pnpm install --frozen-lockfile`。第一次或指定 `--build` 時建置網頁；安裝失敗不繼續啟動。
 4. 啟動原有資料庫、migration、API 與 Vite。看到 `environment ready` 才開網站。
 
-所有服務預設只監聽本機。啟動器不開放區網、不改防火牆、不設定 Google 帳號，也不自動刪除資料。
+所有服務預設只監聽本機。只有依下節明確指定LAN位址，才開放同網路裝置加入。啟動器不改防火牆、不設定Google帳號，也不自動刪除資料。
+
+## 在同一網路啟動macOS
+
+先在「系統設定 → Wi-Fi → 詳細資訊 → TCP/IP」查電腦的私有IPv4，並讓學生連同一個可信任的Wi-Fi。停掉原本的服務後，在專案根目錄執行（請用實際位址取代下列範例）：
+
+```sh
+export QF_LAN_HOST=192.168.1.20
+export QF_JOIN_BASE_URL="http://$QF_LAN_HOST:5173/"
+node tools/launch.mjs
+```
+
+Windows請用[README的掃碼步驟](../README.md#在同一wi-fi讓學生掃碼加入)。要恢復單機模式，停止後關閉終端機，從新視窗正常啟動。
 
 ## 資料位置與中文路徑
 
@@ -32,7 +56,7 @@ Windows 的 PostgreSQL 在此機器的中文使用者路徑曾發生 `invalid by
 - Windows 英文使用者路徑，以及 macOS：預設執行目錄為 `~/.quizflow-local/<checkout識別碼>`。
 - Windows 中文使用者路徑：預設使用系統磁碟的 `QuizFlowLocal/openspec-<checkout識別碼>`，例如 `C:\QuizFlowLocal\openspec-0123456789ab`。
 - 新資料預設放執行目錄的 `data`；若舊預設位置已存在 `config.json`，會優先保留舊資料選擇。舊路徑含中文時明確停止，請先備份再搬移，不能默默改成空資料庫。
-- 套件放在 `packages`，暫存放在 `tmp`。已有合法的英文套件目錄時沿用，避免重新建立正在使用的依賴。
+- 套件放在 `packages`，暫存放在 `tmp`。已有合法的英文套件目錄時沿用，避免重新建立正在使用的依賴。Windows資料庫只用本機TCP，不另建Unix socket。
 - 新建 Windows 執行／資料目錄會限制目前使用者與 SYSTEM 存取；既有目錄不自動改 ACL，請自行確保其他帳號無權讀取。不能用 POSIX 0600 宣稱 Windows 權限驗證。
 
 **啟動視窗印出的資料位置最準確。** `config.json`、`postgres`、密碼檔與其他來源資料必須完整保存；不要只搬資料庫，否則加密金鑰可能不匹配。不要放進 Git、Google Drive／OneDrive 同步目錄或共用資料夾。

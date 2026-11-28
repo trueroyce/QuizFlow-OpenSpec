@@ -6,7 +6,7 @@ QuizFlow是課堂分組搶答工具。教師匯入Guided Notes、確認答案格
 
 需要Node.js 24.x（至少24.22.1）、pnpm 11.25.0、網路及可寫入的本機空間。資料庫由專案啟動，不用另裝Python、uv或系統PostgreSQL。OpenSpec與Spec Kit的安裝方式和本機資料不共用。
 
-1. 從[Node.js官網](https://nodejs.org/en/download)安裝指定版本，再開一個新的終端機。
+1. 從[Node.js官方版本列表](https://nodejs.org/en/download/releases/)選24.x且至少24.22.1（不要選25.x），再開一個新的終端機。Windows x64若無法安裝，見[免安裝工具設定](docs/LOCAL-SETUP.md#免安裝工具設定)。
 2. 確認工具版本。若還沒有pnpm 11.25.0，執行下方安裝命令；已有指定版本可跳過安裝。
 
    ```powershell
@@ -16,7 +16,7 @@ QuizFlow是課堂分組搶答工具。教師匯入Guided Notes、確認答案格
    ```
 
    macOS使用`npm`及`pnpm`。Windows若PowerShell擋住`.ps1`，使用`.cmd`，不需改全機執行原則。
-3. 將專案完整clone到自己的電腦，不要複製別人的套件、資料庫或密碼檔。
+3. 在本機取得專案完整資料夾（GitHub clone或下載ZIP後先解壓縮）。不要複製別人的套件、資料庫或密碼檔。
 
 ## 啟動與登入
 
@@ -24,9 +24,26 @@ QuizFlow是課堂分組搶答工具。教師匯入Guided Notes、確認答案格
 - **macOS**：在專案根目錄執行`node tools/launch.mjs`，也可使用`啟動開發環境.command`。若檔案沒有執行權限，使用前述Node命令即可。
 - 初次啟動會安裝鎖定套件並建置。看到`QuizFlow environment ready`後，開啟啟動視窗所示網址，預設為[http://127.0.0.1:5173](http://127.0.0.1:5173)。
 - **教師**：點「我是教師」，展開「首次登入：使用本機教師密碼檔」，選取啟動視窗顯示位置的`teacher-password.txt`。這是本機密碼，不是GitHub密碼；不要分享或提交該檔。
-- **學生**：點「我是學生」，按教師提供的活動碼、組別與組別密碼加入。本機網址無法供其他裝置連入；同網路手機加入及QR設定見[九項操作交接](docs/NINE-ITEMS-HANDOFF.md)。
+- **學生**：在同一台電腦開啟本機網址並點「我是學生」，依教師提供的活動碼、組別與組別密碼加入。若使用手機或其他電腦，請依下節啟動。
 
 停止時回原啟動視窗按Ctrl+C並等服務停止。重開時再執行啟動器；沿用同一資料目錄才會看到原活動。不要為了排錯刪除資料庫或更換密碼檔。
+
+## 在同一Wi-Fi讓學生掃碼加入
+
+1. 使用可信任的同一個Wi-Fi。若已經啟動，先在原視窗按Ctrl+C停止。
+2. 用Windows的`ipconfig`查看電腦**Wi-Fi網卡的IPv4位址**，例如`192.168.1.20`。不要輸入範例、VPN或`127.0.0.1`。
+3. 在專案根目錄開PowerShell，執行：
+
+   ```powershell
+   $ip = Read-Host "輸入這台電腦的Wi-Fi IPv4位址"
+   $env:QF_LAN_HOST = $ip
+   $env:QF_JOIN_BASE_URL = "http://$($ip):5173/"
+   .\start-quizflow.cmd
+   ```
+
+4. 教師仍從本機網址登入。建立活動後、開始搶答前，讓學生掃備課頁的QR Code或開啟同一個加入連結，再選組別並輸入組別密碼。QR Code只帶活動碼，不含組別密碼。
+
+手機若打不開，先確認兩台裝置連到同一個允許裝置互通的網路。啟動器不修改防火牆。要回到單機使用，停止後關閉這個PowerShell視窗，在檔案總管重新雙擊啟動器。macOS的區網設定見[環境設定與排錯](docs/LOCAL-SETUP.md#在同一網路啟動macos)。
 
 ## 一堂課怎麼操作
 
@@ -37,7 +54,7 @@ QuizFlow是課堂分組搶答工具。教師匯入Guided Notes、確認答案格
 
 ## 課程交付：使用線上Google Sheets
 
-**課程要求直接讀寫線上Google Sheets。** 請依[Google Sheets操作說明](docs/GOOGLE-SHEETS.md)完成授權，在教師頁選取線上學習單，核對映射，結算後建立Google答案完成版並開啟核對。`.xlsx`只供本機練習或備援，不能替代課程要求的線上讀寫。
+**課程要求直接讀寫線上Google Sheets。** 請依[Google Sheets操作說明](docs/GOOGLE-SHEETS.md)完成授權，在教師頁選取線上學習單，核對映射，結算後按「前往Google完成版」，再按「建立／驗證Google答案完成版」。顯示「已讀回驗證」後，按「在Google Sheets開啟」核對。`.xlsx`只供本機練習或備援，不能替代課程要求的線上讀寫。
 
 目前OpenSpec會從凍結快照建立另一份**線上Google Sheets完成副本**，只回填確認的答案格並讀回檢查，不改原始試算表或快照。助教是否接受這個副本、而非更新同一份原始試算表，仍待確認。
 
