@@ -16,13 +16,18 @@ export function RoundSettings({s,onDone,onDirty}:{s:any;onDone:()=>Promise<unkno
  return <section className="panel round-settings"><h2>這一輪的模式與題文</h2><label>作答模式<select value={mode} onChange={e=>setMode(e.target.value)} disabled={busy}><option value="speed">速度模式｜最快有效提交</option><option value="correctness">正確性模式｜收件後教師逐小題判定</option></select></label><label className="check-label"><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)} disabled={busy}/>向學生顯示題目文字（預設關閉，支援Excel與Google Sheets）</label><p className="field-help">開賽後模式與題文開關鎖定。正確性模式公布前只顯示等待；速度模式結束後照舊公開。</p><p role="status">{busy?'正在儲存…':dirty?'有未儲存變更':'設定已儲存'}</p>{error&&<p role="alert" className="banner error">{error}</p>}<button className="secondary" disabled={busy||!dirty} onClick={async()=>{setBusy(true);setError('');try{await api(`/activities/${s.roundId}/settings`,'PUT',{mode,showText:show});await onDone();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>手動儲存模式與題文</button><details><summary>預覽學生會看到的題文</summary>{show?(s.plan?.questions??[]).filter((q:any)=>q.enabled).map((q:any)=><div key={q.id}><h3>第{q.label}題</h3>{q.parts.map((p:any)=><p key={p.id}>{q.parts.length>1?`小題 ${p.label}：`:''}{p.prompt??'沒有可辨識題文，學生只看題號。'}</p>)}</div>):<p>未開啟：學生只看題號，不取得隱藏題文。</p>}</details></section>;
 }
 export function JoinCard({id}:{id:string}){
- const [link,setLink]=useState<any>(null),[notice,setNotice]=useState('');
+ const [linkState,setLink]=useState<{id:string;value:{joinUrl?:string;qr?:string;reason?:string}}|null>(null),[notice,setNotice]=useState('');
+ const link=linkState?.id===id?linkState.value:null;
  const linkInput=useRef<HTMLInputElement>(null);
  async function copyLink(){
-  try{if(!navigator.clipboard)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(link.joinUrl);setNotice('加入連結已複製');}
+  try{if(!navigator.clipboard||!link?.joinUrl)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(link.joinUrl);setNotice('加入連結已複製');}
   catch{linkInput.current?.focus();linkInput.current?.select();setNotice('無法自動複製，請手動複製上方已選取的連結。');}
  }
- useEffect(()=>{api(`/activities/${id}/join-link`).then(setLink).catch(e=>setNotice(e.message));},[id]);
+ useEffect(()=>{
+  let current=true;setNotice('');
+  api(`/activities/${id}/join-link`).then(value=>{if(current)setLink({id,value});}).catch(e=>{if(current){setLink(null);setNotice(e.message);}});
+  return()=>{current=false;};
+ },[id]);
  return <section className="panel join-card"><h2>QR／連結加入</h2>{link?.qr?<><img src={link.qr} alt="掃碼開啟本活動加入頁" width="200" height="200"/><label>學生加入連結<input ref={linkInput} className="join-url" readOnly value={link.joinUrl}/></label><button className="secondary" onClick={copyLink}>複製同一加入連結</button><p>同一網路可連到教師主機後，仍須輸入組別密碼。</p></>:<p>{link?.reason??'正在讀取加入方式…'}</p>}{notice&&<p role="status">{notice}</p>}</section>;
 }
 export function RoundReview({s,onDone}:{s:any;onDone:()=>Promise<unknown>}){

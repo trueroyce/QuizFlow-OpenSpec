@@ -6,7 +6,7 @@ import {ActivityList} from '../src/web/activity-list.js';
 import {MappingEditor} from '../src/web/mapping-editor.js';
 import {GoogleImport,folderPickerView} from '../src/web/google-sheets.js';
 
-import {Projection} from '../src/web/nine-items.js';
+import {JoinCard,Projection} from '../src/web/nine-items.js';
 
 test('teacher recovery UI',async t=>{
  const dom=new JSDOM('<div id="root"></div>',{url:'http://127.0.0.1:5173/'}),savedFetch=globalThis.fetch;
@@ -32,6 +32,23 @@ test('teacher recovery UI',async t=>{
    await mount(h(Projection,{id:'round',renderResults:()=>null}));
    assert.ok(container.querySelector('aside.projection-join')?.textContent?.includes('請手動加入'));
    assert.equal(container.querySelector('aside.projection-join img'),null);
+  });
+  await t.test('a switched activity never shows the preceding teacher QR, even with late replies',async()=>{
+   const replies=new Map<string,(r:Response)=>void>();
+   globalThis.fetch=async(url)=>new Promise<Response>(resolve=>replies.set(String(url),resolve));
+   const resolve=async(id:string,code:string)=>{await act(async()=>replies.get('/api/activities/'+id+'/join-link')!(Response.json({qr:'data:image/png;base64,'+code,joinUrl:'http://192.168.1.50:5173/?code='+code+'#/join'})));};
+   const displayed=()=>container.querySelector<HTMLInputElement>('.join-url')?.value;
+   await mount(h(JoinCard,{id:'a'}));
+   await resolve('a','AAA');
+   assert.ok(displayed()?.includes('AAA'));
+   await act(async()=>root.render(h(JoinCard,{id:'slow'})));
+   assert.equal(displayed(),undefined);
+   await act(async()=>root.render(h(JoinCard,{id:'b'})));
+   await resolve('b','BBB');
+   assert.ok(displayed()?.includes('BBB'));
+   await resolve('slow','OLD');
+   assert.ok(displayed()?.includes('BBB'));
+   assert.ok(container.querySelector('img')?.getAttribute('src')?.endsWith('BBB'));
   });
   await t.test('delete requires explicit confirmation; trash can restore and active deletion stays disabled',async()=>{
    let deleted=false;const posts:string[]=[];globalThis.fetch=async(url,init)=>{const path=String(url);if(init?.method==='POST'){posts.push(path);deleted=path.endsWith('/trash');return Response.json({ok:true});}return Response.json({activities:path.includes('trash=true')?(deleted?[{id:'old',name:'合成活動',phase:'ENDED',created_at:'2026-11-24'}]:[]):[...(!deleted?[{id:'old',name:'合成活動',phase:'ENDED',created_at:'2026-11-24'}]:[]),{id:'active',name:'進行中',phase:'ACTIVE',created_at:'2026-11-24'}]});};
